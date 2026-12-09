@@ -71,13 +71,16 @@ Direct live-site links are always available for third-party embed restrictions.
 Typography restores the original Bebas Neue headings and Inter body text.
 
 ## Cover sequence
-The opening contains one photographic frame. Remove floating photos that duplicate
-the gallery. Four distinct local photographs play once at 1.7-second intervals with
-short 220ms transitions, then hold the final image. Pause playback with the existing
-motion setting, while the cover is offscreen, or when the page is hidden. Reduced
-motion shows a stable frame. Images load automatically; missing images are skipped.
-The hero section scrolls normally; only its inner viewfinder scene pins during the
-opening, so it does not remain behind the rest of the page.
+The opening contains a fixed, three-chapter portfolio reel. The existing coast,
+portrait, and event photos form a layered contact sheet, an illustrative film
+timeline, and a responsive composition of the portfolio website. Small movements
+within each four-second chapter reveal the work rather than moving the viewpoint.
+A blue registration and timeline accent connects the chapters, with a short wipe
+between them. The chapter controls show playback progress and allow manual browsing.
+The first uninterrupted sequence advances once to the photography card; interaction
+immediately cancels the automatic advance. Returning to the cover resumes looping
+playback. Hovering, pausing, leaving the viewport, or hiding the tab stops playback.
+Reduced-motion visitors can still select static chapters without automatic movement.
 
 The homepage statistics strip is removed at the owner’s request.
 
