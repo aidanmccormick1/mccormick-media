@@ -1,5 +1,5 @@
 import { archivePhotos as originalArchivePhotos } from '/data/photo-archive.js';
-import { coverReel, initCoverReel } from '/js/cover-reel.js?v=2';
+import { coverReel, initCoverReel } from '/js/cover-reel.js?v=3';
 
 const preloaderSeenKey = 'mccormick-media-intro-seen';
 let shouldShowPreloader = false;
