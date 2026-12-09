@@ -561,3 +561,14 @@ html:has(.page-home) {
   .browse-toggle{min-height:44px;padding:8px 12px}
   .live-viewport,.web-scene .live-viewport{height:min(82svh,760px);min-height:min(82svh,520px)}
 }
+
+.preloader-active{overflow:hidden}
+.site-preloader{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#091723}
+.site-preloader__mark{position:relative;width:min(58vw,190px);aspect-ratio:2609/1520}
+.site-preloader__mark img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.site-preloader__base{opacity:.24}
+.site-preloader__fill{filter:grayscale(1) brightness(1.6);clip-path:inset(100% 0 0 0);animation:site-logo-fill .72s cubic-bezier(.22,1,.36,1) forwards}
+.site-preloader--leaving{pointer-events:none;animation:site-preloader-out .18s ease forwards}
+@keyframes site-logo-fill{to{clip-path:inset(0)}}
+@keyframes site-preloader-out{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.site-preloader{display:none}}

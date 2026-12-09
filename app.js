@@ -1,5 +1,27 @@
 import { archivePhotos as originalArchivePhotos } from '/data/photo-archive.js';
 import { coverReel, initCoverReel } from '/js/cover-reel.js?v=1';
+
+const preloaderSeenKey = 'mccormick-media-intro-seen';
+let shouldShowPreloader = false;
+try {
+  shouldShowPreloader = sessionStorage.getItem(preloaderSeenKey) !== '1';
+  if (shouldShowPreloader) sessionStorage.setItem(preloaderSeenKey, '1');
+} catch {}
+
+if (shouldShowPreloader && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const preloader = document.createElement('div');
+  preloader.className = 'site-preloader';
+  preloader.setAttribute('aria-hidden', 'true');
+  preloader.innerHTML = `<div class="site-preloader__mark"><img class="site-preloader__base" src="/img/AM%20LOGO.png" alt=""><img class="site-preloader__fill" src="/img/AM%20LOGO.png" alt=""></div>`;
+  document.body.prepend(preloader);
+  document.body.classList.add('preloader-active');
+  setTimeout(() => preloader.classList.add('site-preloader--leaving'), 820);
+  setTimeout(() => {
+    preloader.remove();
+    document.body.classList.remove('preloader-active');
+  }, 1000);
+}
+
 const wallOrder = [0,18,9,25,4,22,11,2,1,27,15,3,12,20,8,5,6,23,16,10,7,26,14,21,13,24,17,19];
 const archivePhotos = wallOrder.map(index => originalArchivePhotos[index]);
 const featuredPhotos = [0,1,12,2,3,25].map(index => originalArchivePhotos[index]);
