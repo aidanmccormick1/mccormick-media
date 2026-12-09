@@ -71,15 +71,17 @@ Direct live-site links are always available for third-party embed restrictions.
 Typography restores the original Bebas Neue headings and Inter body text.
 
 ## Cover sequence
-The opening contains a fixed, three-chapter portfolio reel. The existing coast,
-portrait, and event photos form a layered contact sheet, an illustrative film
-timeline, and a responsive composition of the portfolio website. Small movements
-within each four-second chapter reveal the work rather than moving the viewpoint.
-A blue registration and timeline accent connects the chapters, with a short wipe
-between them. The chapter controls show playback progress and allow manual browsing.
+The opening fills the screen with an original orthographic 3D motion piece. Three
+four-second landscapes evoke capture, editing, and digital creation: a series of
+aluminum gateways, parallel editing lanes, and a modular architectural city. A blue
+signal travels along a routed path across the structures. CSS-rendered solid faces,
+quiet material colors, subtle tracking and sharp cuts make the scene feel physical
+without using photographs, video, or external graphics. The headline and controls
+remain steady while the world moves. The chapter controls show playback progress
+and allow manual browsing.
 The first uninterrupted sequence advances once to the photography card; interaction
 immediately cancels the automatic advance. Returning to the cover resumes looping
-playback. Hovering, pausing, leaving the viewport, or hiding the tab stops playback.
+playback. Pausing, leaving the viewport, or hiding the tab stops playback.
 Reduced-motion visitors can still select static chapters without automatic movement.
 
 The homepage statistics strip is removed at the owner’s request.

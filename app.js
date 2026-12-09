@@ -1,5 +1,5 @@
 import { archivePhotos as originalArchivePhotos } from '/data/photo-archive.js';
-import { coverReel, initCoverReel } from '/js/cover-reel.js?v=1';
+import { coverReel, initCoverReel } from '/js/cover-reel.js?v=2';
 
 const preloaderSeenKey = 'mccormick-media-intro-seen';
 let shouldShowPreloader = false;
@@ -71,7 +71,7 @@ const sceneIcons = {
  web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01M13 6.5h.01"/></svg>'
 };
 function home(){return `<main class="experience">
-<section class="opening-scene scene group-inspired" id="overview"><div class="opening-copy"><p class="hero-eyebrow">Santa Barbara / Orange County</p><h1><span>PHOTO.</span><span>FILM.</span><span>WEB.</span></h1><p class="hero-intro">Creative work for people, projects, and places.</p><div class="hero-actions"><a class="hero-pill hero-pill-outline" href="/pages/work/">View the work</a><a class="hero-pill hero-pill-solid" href="/pages/contact/">Let's talk</a></div><a class="hero-next" href="#image-studies">Next: Photography <span aria-hidden="true">↓</span></a></div>${coverReel(images)}</section>
+<section class="scene immersive-cover" id="overview">${coverReel()}</section>
 <section class="field-stage scene" id="image-studies" aria-label="Featured photography"><div class="field-copy"><h2>Photography</h2><a class="scene-link photo-archive-link" href="/pages/work/#photography">See all photos</a></div><div class="featured-gallery"><div class="featured-rail" tabindex="0" role="region" aria-label="Featured photographs. Swipe or use left and right arrow keys to browse.">${featuredPhotos.map((image,i)=>`<div class="featured-slide" role="group" aria-label="Photograph ${i+1} of ${featuredPhotos.length}"><img src="${image.src}" alt="${escapeHTML(image.alt)}" width="${image.width}" height="${image.height}" loading="lazy" decoding="async"></div>`).join('')}</div><nav class="featured-thumbnails" aria-label="Choose a photograph">${featuredPhotos.map((image,i)=>`<button type="button" data-featured-photo="${i}" aria-label="Show ${escapeHTML(image.alt)}" ${i===0?'aria-current="true"':''}><img src="${image.src}" alt="" width="${image.width}" height="${image.height}" loading="lazy" decoding="async"></button>`).join('')}</nav></div></section>
 <section class="film-scene scene embedded-film-scene" id="moving-image"><div class="film-contour" aria-hidden="true">${contour}</div><div class="scene-copy"><h2>Stories<br><i>in motion.</i></h2><a href="/pages/work/#film" class="scene-link">All films</a></div>${filmPlayer(films[0])}</section>
 <section class="web-scene scene" id="digital"><div class="web-scene-intro" data-reveal><h2>Out in<br><i>the world.</i></h2><a class="scene-link" href="/pages/web-design/">All web projects</a></div>${sitePreview(websites[0],0)}</section>
