@@ -72,7 +72,7 @@ const sceneIcons = {
 };
 function home(){return `<main class="experience">
 <section class="scene immersive-cover" id="overview">${coverReel()}</section>
-<section class="field-stage scene" id="image-studies" aria-label="Featured photography"><div class="field-copy"><h2>Photography</h2><a class="scene-link photo-archive-link" href="/pages/work/#photography">See all photos</a></div><div class="featured-gallery"><div class="featured-rail" tabindex="0" role="region" aria-label="Featured photographs. Swipe or use left and right arrow keys to browse.">${featuredPhotos.map((image,i)=>`<div class="featured-slide" role="group" aria-label="Photograph ${i+1} of ${featuredPhotos.length}"><img src="${image.src}" alt="${escapeHTML(image.alt)}" width="${image.width}" height="${image.height}" loading="lazy" decoding="async"></div>`).join('')}</div><nav class="featured-thumbnails" aria-label="Choose a photograph">${featuredPhotos.map((image,i)=>`<button type="button" data-featured-photo="${i}" aria-label="Show ${escapeHTML(image.alt)}" ${i===0?'aria-current="true"':''}><img src="${image.src}" alt="" width="${image.width}" height="${image.height}" loading="lazy" decoding="async"></button>`).join('')}</nav></div></section>
+<section class="field-stage scene" id="image-studies" aria-label="Featured photography"><div class="field-copy"><h2>Photography</h2><a class="scene-link photo-archive-link" href="/pages/work/#photography">See all photos</a></div><div class="featured-gallery"><div class="featured-rail" tabindex="0" role="region" aria-label="Featured photographs. Swipe or use left and right arrow keys to browse.">${featuredPhotos.map((image,i)=>`<div class="featured-slide" role="group" aria-label="Photograph ${i+1} of ${featuredPhotos.length}"><img src="${image.src}" alt="${escapeHTML(image.alt)}" width="${image.width}" height="${image.height}" loading="lazy" decoding="async"></div>`).join('')}</div><nav class="featured-controls" aria-label="Browse photographs"><button type="button" data-featured-prev aria-label="Previous photograph" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span class="featured-position" aria-live="polite">01 / ${String(featuredPhotos.length).padStart(2,'0')}</span><button type="button" data-featured-next aria-label="Next photograph"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></nav></div></section>
 <section class="film-scene scene embedded-film-scene" id="moving-image"><div class="film-contour" aria-hidden="true">${contour}</div><div class="scene-copy"><h2>Stories<br><i>in motion.</i></h2><a href="/pages/work/#film" class="scene-link">All films</a></div>${filmPlayer(films[0])}</section>
 <section class="web-scene scene" id="digital"><div class="web-scene-intro" data-reveal><h2>Out in<br><i>the world.</i></h2><a class="scene-link" href="/pages/web-design/">All web projects</a></div>${sitePreview(websites[0],0)}</section>
 <section class="closing-scene scene" id="next-project"><h2>What are<br><i>you making?</i></h2><a class="scene-link" href="/pages/contact/">Tell me about it</a></section>
@@ -159,40 +159,36 @@ document.body.classList.toggle('motion-off', motionOff);
 reducedMotion.addEventListener('change', event => {motionOff = event.matches; document.body.classList.toggle('motion-off', motionOff); renderMotion();});
 const featuredRail = document.querySelector('.featured-rail');
 if(featuredRail) {
- const stage=featuredRail.closest('.field-stage'), slides=[...featuredRail.children], thumbnails=[...stage.querySelectorAll('[data-featured-photo]')];
- let selected=0, previewSteps=0, timer, inView=false, hovered=false, interacted=false, scrollFrame;
- const stopPreview=()=>{clearTimeout(timer);};
+ const stage=featuredRail.closest('.field-stage'), slides=[...featuredRail.children];
+ const previous=stage.querySelector('[data-featured-prev]'), next=stage.querySelector('[data-featured-next]'), position=stage.querySelector('.featured-position');
+ let selected=0, scrollFrame;
+ const setSelection=index=>{
+  selected=Math.max(0,Math.min(slides.length-1,index));
+  previous.disabled=selected===0;
+  next.disabled=selected===slides.length-1;
+  const label=`${String(selected+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
+  if(position.textContent!==label)position.textContent=label;
+ };
  const updateSelection=()=>{
   scrollFrame=null;
-  selected=Math.max(0,Math.min(slides.length-1,Math.round(featuredRail.scrollLeft/featuredRail.clientWidth)));
-  thumbnails.forEach((button,i)=>{if(i===selected)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current');});
+  if(featuredRail.clientWidth)setSelection(Math.round(featuredRail.scrollLeft/featuredRail.clientWidth));
  };
  const showPhoto=index=>{
   const target=Math.max(0,Math.min(slides.length-1,index));
+  if(target===selected)return;
+  setSelection(target);
   featuredRail.scrollTo({left:target*featuredRail.clientWidth,behavior:'instant'});
-  if(!motionOff)slides[target].animate([{opacity:.4},{opacity:1}],{duration:280,easing:'ease-out'});
+  if(!motionOff)slides[target].animate([{opacity:.65},{opacity:1}],{duration:240,easing:'ease-out'});
  };
- const schedulePreview=()=>{
-  stopPreview();
-  if(!inView||hovered||interacted||motionOff||document.hidden||previewSteps>=2)return;
-  timer=setTimeout(()=>{previewSteps++;showPhoto(selected+1);schedulePreview();},1900);
- };
- const takeControl=()=>{interacted=true;stopPreview();};
- thumbnails.forEach((button,i)=>button.addEventListener('click',()=>{takeControl();showPhoto(i);}));
+ previous.addEventListener('click',()=>showPhoto(selected-1));
+ next.addEventListener('click',()=>showPhoto(selected+1));
  featuredRail.addEventListener('keydown',event=>{
   if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
-  event.preventDefault();takeControl();showPhoto(event.key==='Home'?0:event.key==='End'?slides.length-1:selected+(event.key==='ArrowRight'?1:-1));
+  event.preventDefault();showPhoto(event.key==='Home'?0:event.key==='End'?slides.length-1:selected+(event.key==='ArrowRight'?1:-1));
  });
  featuredRail.addEventListener('scroll',()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(updateSelection);},{passive:true});
- featuredRail.addEventListener('pointerdown',takeControl,{passive:true});
- featuredRail.addEventListener('wheel',takeControl,{passive:true});
- stage.addEventListener('focusin',takeControl);
- stage.addEventListener('pointerenter',()=>{hovered=true;stopPreview();});
- stage.addEventListener('pointerleave',()=>{hovered=false;schedulePreview();});
- document.addEventListener('visibilitychange',schedulePreview);
- reducedMotion.addEventListener('change',schedulePreview);
  window.addEventListener('resize',()=>featuredRail.scrollTo({left:selected*featuredRail.clientWidth,behavior:'instant'}));
- new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;schedulePreview();},{threshold:.55}).observe(featuredRail);
+ setSelection(0);
 }
 const revealTargets = document.querySelectorAll('[data-reveal], .page-heading, .gallery-figure, .list-row, .about-layout, .contact-layout, .contact-line');
 const revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {if (entry.isIntersecting) {if (!motionOff) entry.target.animate([{opacity:.85, transform:'translateY(14px)'},{opacity:1, transform:'translateY(0)'}], {duration:500,easing:'cubic-bezier(.2,.7,.2,1)'}); revealObserver.unobserve(entry.target);}}), {threshold:.12});

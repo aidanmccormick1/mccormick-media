@@ -110,9 +110,9 @@ navigation, dragging, and the full-image dialog remain available. Reduced motion
 and short viewports use an unpinned horizontal gallery.
 
 ## Homepage featured photography
-Six existing photographs mix portraits, sport, and events in a single contained
-frame. All compositions remain uncropped. A compact heading and archive link sit
-above the frame, with six selectable photo thumbnails below. Swipe, keyboard
-arrows, and thumbnail buttons provide direct browsing. On first entry, two gentle
-advances preview three images in under five seconds, then stop. Hover pauses this
-brief preview; focus, manual browsing, reduced motion, and hidden tabs stop it.
+Six existing photographs mix portraits, sport, and events in a nearly full-viewport
+scene, with no inner frame, border, or image previews. Each photograph keeps its
+original proportions with rounded corners. A compact heading and archive link sit
+above it. Previous and next controls, a photo count, swipe, and keyboard arrows
+provide manual browsing without automatic previews. The other homepage scenes
+also use wider, borderless, rounded cards that occupy at least one viewport.

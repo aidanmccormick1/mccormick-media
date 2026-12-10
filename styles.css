@@ -572,3 +572,122 @@ html:has(.page-home) {
 @keyframes site-logo-fill{to{clip-path:inset(0)}}
 @keyframes site-preloader-out{to{opacity:0}}
 @media(prefers-reduced-motion:reduce){.site-preloader{display:none}}
+
+.page-home {
+  --home-card-inset: clamp(10px, 1.4vw, 24px);
+  --home-card-gap: 18px;
+}
+
+.page-home .experience > .scene:not(.immersive-cover) {
+  width: calc(100vw - var(--home-card-inset) - var(--home-card-inset));
+  min-height: max(520px, calc(100svh - 12px));
+  min-height: max(520px, calc(100dvh - 12px));
+  margin: 0 calc(50% - 50vw + var(--home-card-inset)) var(--home-card-gap);
+  padding: var(--home-nav-space) clamp(20px, 3.5vw, 64px) 28px;
+  border: 0;
+  border-radius: clamp(20px, 2.5vw, 40px);
+}
+
+.page-home .experience > .field-stage {
+  height: max(520px, calc(100svh - 12px));
+  height: max(520px, calc(100dvh - 12px));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch;
+  gap: clamp(12px, 2svh, 22px);
+}
+
+.page-home .field-copy {
+  max-width: none;
+  align-items: center;
+}
+
+.page-home .field-copy h2 {
+  font-size: clamp(34px, 4vw, 60px);
+}
+
+.page-home .field-copy .scene-link {
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.page-home .featured-gallery {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 6px;
+  max-width: none;
+  min-height: 0;
+  height: 100%;
+}
+
+.page-home .featured-rail {
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.page-home .featured-slide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  overflow: hidden;
+}
+
+.page-home .featured-slide img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border: 0;
+  border-radius: clamp(14px, 1.7vw, 28px);
+  object-fit: contain;
+}
+
+.featured-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: #d8e6ef;
+}
+
+.featured-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #e5f0f7;
+  transition: background .18s ease;
+}
+
+.featured-controls button:disabled { opacity: .35; cursor: default; }
+.featured-controls button:enabled:hover { background: #ffffff12; }
+.featured-position { min-width: 54px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: .025em; }
+.page-home .scene-dots { display: none; }
+.page-home .embedded-film-scene .video-embed { border: 0; border-radius: clamp(16px, 2vw, 28px); }
+.page-home .web-scene .live-browser { border: 0; }
+
+@media(max-width: 790px) {
+  .page-home { --home-card-inset: 10px; --home-card-gap: 14px; }
+  .page-home .experience > .scene:not(.immersive-cover) { padding: var(--home-nav-space) 20px 20px; }
+}
+
+@media(max-width: 520px) {
+  .page-home .experience > .scene:not(.immersive-cover) { padding-inline: 14px; border-radius: 20px; }
+  .page-home .field-copy { gap: 8px; }
+  .page-home .field-copy h2 { font-size: clamp(27px, 7vw, 36px); }
+  .page-home .field-copy .scene-link { font-size: 12px; white-space: nowrap; }
+  .page-home .featured-slide img { border-radius: 14px; }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .featured-controls button { transition: none; }
+}
