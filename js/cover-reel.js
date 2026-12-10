@@ -13,8 +13,9 @@ function solid(x, y, w, d, h, material = 'slate', base = 0, motion = '', content
 }
 
 function lettering(x, y, width, lines, subline = '') {
-  const faces = Array.from({length: 10}, (_, i) => `<div class="scene-letter-face${i === 9 ? ' is-front' : ''}" style="--letter-depth:${(i - 9) * 2}px">${lines.map(line => `<span>${line}</span>`).join('')}</div>`).join('');
-  return solid(x - 18, y - 24, width + 36, 135, 12, 'letter-plinth', 0, '', subline ? `<div class="scene-letter-subtitle">${subline}</div>` : '<div class="scene-letter-edge"></div>') + `<div class="scene-lettering" style="--letter-x:${x}px;--letter-y:${y}px;--letter-width:${width}px">${faces}</div>`;
+  const faces = Array.from({length: 2}, (_, i) => `<div class="scene-letter-face${i === 1 ? ' is-front' : ''}" style="--letter-depth:${(i - 1) * .8}px">${lines.map(line => `<span>${line}</span>`).join('')}</div>`).join('');
+  const plaque = `<div class="scene-letter-meta"><span>STUDIO · CALIFORNIA</span><span>${subline}</span></div>`;
+  return solid(x - 18, y - 24, width + 36, 160, 14, 'letter-plinth', 0, '', plaque) + `<div class="scene-lettering" style="--letter-x:${x}px;--letter-y:${y + 48}px;--letter-width:${width}px;--letter-z:132px">${faces}</div>`;
 }
 
 function renderedScene(variant = 0) {
@@ -44,7 +45,7 @@ function captureWorld() {
     solid(752, 185, 306, 235, 15, 'foundation'), solid(813, 215, 177, 130, 34, 'slate', 15),
     solid(749, 184, 310, 213, 15, 'display-device', 49, '', viewfinder()),
     solid(120, 130, 120, 107, 48, 'tower'), solid(1030, 70, 105, 90, 62, 'tower'),
-    lettering(275, 627, 765, ['FULL-STACK', 'CREATIVE.'], 'FILM · PHOTO · WEB')
+    lettering(150, 700, 765, ['FULL-STACK', 'CREATIVE.'], 'FILM · PHOTO · WEB · AI')
   ];
   const lensRings = Array.from({length: 24}, (_, i) => {
     const diameter = i < 4 ? 150 : i < 14 ? 136 : 156;
@@ -149,7 +150,7 @@ function aiWorld() {
     solid(514, 134, 172, 105, 12, 'display-device', 64, '', '<div class="tour-chip"><span>AI</span><i></i></div>'),
     robot(231, 327, 0, 'RESEARCH'), robot(521, 327, 1, 'BUILD'), robot(811, 327, 2, 'AUTOMATE'),
     solid(72, 170, 92, 103, 70, 'tower'), solid(1043, 160, 115, 125, 68, 'tower'),
-    lettering(210, 635, 735, ['AI-DRIVEN', 'SYSTEMS.'])
+    lettering(155, 700, 735, ['AI-DRIVEN', 'SYSTEMS.'], 'RESEARCH · BUILD · AUTOMATE')
   ];
   for (let i = 0; i < 7; i++) {
     parts.push(solid(487 + i * 32, 98, 12, 21, 5, 'accent', 38), solid(487 + i * 32, 256, 12, 21, 5, 'accent', 38));
