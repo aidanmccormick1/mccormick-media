@@ -692,3 +692,69 @@ html:has(.page-home) {
 @media(prefers-reduced-motion: reduce) {
   .featured-controls button { transition: none; }
 }
+
+.site-shell > .footer {
+  position: relative;
+  isolation: isolate;
+  width: 100vw;
+  max-width: none;
+  margin-left: calc(50% - 50vw);
+  padding-inline: clamp(20px, 5vw, 84px);
+}
+.site-shell > .footer::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #91c6e9 22%, #dce7f0 50%, #91c6e9 78%, transparent);
+  opacity: .52;
+  transform: scaleX(.72);
+  transform-origin: left;
+  transition: transform .45s cubic-bezier(.22,1,.36,1), opacity .25s ease;
+  pointer-events: none;
+}
+.site-shell > .footer:hover::before { opacity: .88; transform: scaleX(1); }
+.footer-brand { min-width: 0; }
+.footer-about { margin-top: 5px; }
+.footer-about summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 44px;
+  cursor: pointer;
+  color: #dce7f0;
+  font-size: 11px;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  list-style: none;
+}
+.footer-about summary::-webkit-details-marker { display: none; }
+.footer-about-mark {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #7f9bb0;
+  border-radius: 50%;
+  color: #c9dbe8;
+  font-size: 14px;
+  line-height: 1;
+  transition: transform .2s ease, background .2s ease;
+}
+.footer-about[open] .footer-about-mark { transform: rotate(45deg); background: #ffffff0d; }
+.footer-about summary:hover { color: #fff; }
+.footer .footer-bio { max-width: 520px; animation: footer-about-in .24s ease both; }
+.footer-right a { transition: color .18s ease, transform .18s ease; }
+.footer-right a:hover { transform: translateX(2px); text-decoration: none; }
+@keyframes footer-about-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } }
+@media(max-width: 600px) {
+  .site-shell > .footer { padding-inline: 20px; }
+  .footer { gap: 20px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .site-shell > .footer::before,
+  .footer-about-mark,
+  .footer-right a { transition: none; }
+  .footer .footer-bio { animation: none; }
+}
