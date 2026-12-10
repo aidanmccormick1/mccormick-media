@@ -1,24 +1,12 @@
 import { archivePhotos as originalArchivePhotos } from '/data/photo-archive.js';
-import { coverReel, initCoverReel } from '/js/cover-reel.js?v=4';
+import { coverReel, initCoverReel } from '/js/cover-reel.js?v=5';
 
-const preloaderSeenKey = 'mccormick-media-intro-seen';
-let shouldShowPreloader = false;
-try {
-  shouldShowPreloader = sessionStorage.getItem(preloaderSeenKey) !== '1';
-  if (shouldShowPreloader) sessionStorage.setItem(preloaderSeenKey, '1');
-} catch {}
-
-if (shouldShowPreloader && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const preloader = document.createElement('div');
-  preloader.className = 'site-preloader';
-  preloader.setAttribute('aria-hidden', 'true');
-  preloader.innerHTML = `<div class="site-preloader__mark"><img class="site-preloader__base" src="/img/AM%20LOGO.png" alt=""><img class="site-preloader__fill" src="/img/AM%20LOGO.png" alt=""></div>`;
-  document.body.prepend(preloader);
-  document.body.classList.add('preloader-active');
+const preloader = document.querySelector('.site-preloader');
+if (preloader) {
   setTimeout(() => preloader.classList.add('site-preloader--leaving'), 820);
   setTimeout(() => {
     preloader.remove();
-    document.body.classList.remove('preloader-active');
+    document.body.classList.remove('preloader-active', 'home-loading');
   }, 1000);
 }
 

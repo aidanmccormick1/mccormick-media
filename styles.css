@@ -563,6 +563,7 @@ html:has(.page-home) {
 }
 
 .preloader-active{overflow:hidden}
+.home-loading #app{visibility:hidden}
 .site-preloader{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#091723}
 .site-preloader__mark{position:relative;width:min(58vw,190px);aspect-ratio:2609/1520}
 .site-preloader__mark img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -571,7 +572,7 @@ html:has(.page-home) {
 .site-preloader--leaving{pointer-events:none;animation:site-preloader-out .18s ease forwards}
 @keyframes site-logo-fill{to{clip-path:inset(0)}}
 @keyframes site-preloader-out{to{opacity:0}}
-@media(prefers-reduced-motion:reduce){.site-preloader{display:none}}
+@media(prefers-reduced-motion:reduce){.site-preloader__fill{animation:none;clip-path:inset(0)}.site-preloader--leaving{animation:none;opacity:0}}
 
 .page-home {
   --home-card-inset: clamp(10px, 1.4vw, 24px);

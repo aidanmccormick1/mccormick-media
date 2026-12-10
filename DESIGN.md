@@ -71,16 +71,15 @@ Direct live-site links are always available for third-party embed restrictions.
 Typography restores the original Bebas Neue headings and Inter body text.
 
 ## Cover sequence
-The opening fills the screen with an original orthographic 3D motion piece. Three
-clearly captioned chapters portray photography, film editing, and web design.
-The five-second photography chapter centers on a rendered viewfinder, composition
-guides, and a tracking focus indicator. The seven-second film chapter follows a
-four-track editing timeline with synthetic film frames, audio waveforms, timecode,
-and a preview monitor that switches at the matching clip boundaries. The five-second
-digital chapter assembles desktop and mobile layouts, linked by a blue signal.
-The blue route, quiet material colors, subtle 3D tracking and sharp cuts tie the
-worlds together without photographs, video, or external graphics. The headline
-remains steady; explanatory scene captions and playback progress update on each cut.
+The opening fills the screen with an original orthographic 3D motion piece. The
+five-second capture scene centers on a rendered viewfinder and tracking focus
+indicator, with oversized PHOTO and FILM titles appearing in sequence. The next
+five-second scene assembles desktop and mobile layouts with a linked blue signal
+and an animated WEB title. Thick typography sits between the architectural ground
+and foreground objects; a matching outline stays readable over the structures.
+The blue route, subtle tracking, and sharp cuts connect the scenes without photos,
+video, or external graphics. Static captions and marketing copy are removed; a
+compact set of icon controls provides pause, chapter selection, and skip.
 The first uninterrupted sequence advances once to the photography card; interaction
 immediately cancels the automatic advance. Returning to the cover resumes looping
 playback. Pausing, leaving the viewport, or hiding the tab stops playback.

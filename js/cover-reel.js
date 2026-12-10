@@ -1,14 +1,10 @@
 const reelChapters = [
-  { label: 'Photo', title: 'Photography', detail: 'Compose, find focus, and capture the moment.', duration: 5000, tone: 'capture' },
-  { label: 'Web', title: 'Web & digital', detail: 'Build experiences that work across screens.', duration: 5000, tone: 'digital' }
+  { title: 'Photography and film', words: ['PHOTO.', 'FILM.'], duration: 5000, tone: 'capture' },
+  { title: 'Web and digital', words: ['WEB.'], duration: 5000, tone: 'digital' }
 ];
 
 function solid(x, y, w, d, h, material = 'slate', base = 0, motion = '', content = '') {
   return `<div class="reel-solid ${material} ${motion}" style="--x:${x}px;--y:${y}px;--w:${w}px;--d:${d}px;--h:${h}px;--base:${base}px"><div class="solid-top">${content}</div><span class="solid-front"></span><span class="solid-back"></span><span class="solid-left"></span><span class="solid-right"></span></div>`;
-}
-
-function worldLabel(x, y, z, label) {
-  return `<span class="world-label" style="--label-x:${x}px;--label-y:${y}px;--label-z:${z}px">${label}</span>`;
 }
 
 function renderedScene(variant = 0) {
@@ -42,8 +38,7 @@ function captureWorld() {
       solid(x + 8, 392, 29, 96, 3, 'accent', height + 42));
   });
   parts.push(solid(360, 240, 480, 310, 12, 'foundation'), solid(445, 280, 310, 215, 34, 'slate', 12),
-    solid(390, 260, 420, 270, 16, 'display-device', 46, 'display-rise', viewfinder()),
-    worldLabel(215, 568, 2, '01 / COMPOSE'), worldLabel(558, 568, 2, '02 / FOCUS'), worldLabel(843, 568, 2, '03 / CAPTURE'));
+    solid(390, 260, 420, 270, 16, 'display-device', 46, 'display-rise', viewfinder()));
   return route(captureRoute) + parts.join('');
 }
 
@@ -67,31 +62,25 @@ function digitalWorld() {
     solid(275, 175, 530, 320, 26, 'display-device', 16, 'desktop-reveal', webScreen()),
     solid(836, 234, 180, 315, 11, 'foundation'),
     solid(853, 252, 146, 278, 25, 'display-device', 11, 'phone-reveal', webScreen(true)),
-    solid(510, 586, 152, 64, 16, 'slate', 0, '', '<div class="digital-module">DESIGN SYSTEM</div>'),
-    solid(682, 586, 132, 64, 16, 'slate', 0, '', '<div class="digital-module">CONTENT</div>'),
-    worldLabel(287, 544, 2, 'DESKTOP'), worldLabel(851, 565, 2, 'MOBILE'),
+    solid(510, 586, 152, 64, 16, 'slate'),
+    solid(682, 586, 132, 64, 16, 'slate'),
     '<svg class="device-link" viewBox="0 0 1200 880" aria-hidden="true"><path d="M806 335 H821 Q832 335 832 346 V389 Q832 400 843 400 H853"/><path class="device-link-pulse" pathLength="100" d="M806 335 H821 Q832 335 832 346 V389 Q832 400 843 400 H853"/></svg>');
   return route(digitalRoute) + parts.join('');
 }
 
 export function coverReel() {
   const worlds = [captureWorld(), digitalWorld()];
+  const typography = (chapter, layer) => `<div class="reel-type-layer reel-type-${layer}">${chapter.words.map(word => `<span class="reel-word word-${word.toLowerCase().replace('.', '')}">${word}</span>`).join('')}</div>`;
   return `<div class="cover-reel" aria-label="Creative work in motion">
+    <h1 class="cover-accessible-heading">Photo. Film. Web.</h1>
     <div class="cover-stage" aria-hidden="true">
-      ${reelChapters.map((chapter, i) => `<div class="cover-shot shot-${chapter.tone}${i === 0 ? ' is-active' : ''}" style="--shot-duration:${chapter.duration}ms"><div class="reel-world"><div class="reel-ground"></div><div class="reel-world-drift">${worlds[i]}</div></div></div>`).join('')}
+      ${reelChapters.map((chapter, i) => `<div class="cover-shot shot-${chapter.tone}${i === 0 ? ' is-active' : ''}" style="--shot-duration:${chapter.duration}ms"><div class="reel-world reel-ground-world"><div class="reel-ground"></div></div>${typography(chapter, 'back')}<div class="reel-world reel-object-world"><div class="reel-world-drift">${worlds[i]}</div></div>${typography(chapter, 'front')}</div>`).join('')}
     </div>
     <div class="cover-foreground">
-      <div class="cover-copy">
-        <p class="cover-location">Santa Barbara / Orange County</p>
-        <h1>Photo. Film. Web.</h1>
-        <p class="cover-intro">Creative work for people, projects, and places.</p>
-        <div class="cover-actions"><a class="cover-work-link" href="/pages/work/">View the work <span aria-hidden="true">↗</span></a><a class="cover-contact-link" href="/pages/contact/">Let's talk</a></div>
-      </div>
       <div class="cover-reel-controls" role="group" aria-label="Cover animation controls">
-        <div class="cover-chapter-caption"><strong>${reelChapters[0].title}</strong><p>${reelChapters[0].detail}</p></div>
-        <div class="cover-control-top"><span class="cover-count" aria-hidden="true">01 / 02</span><button type="button" class="cover-play-toggle" aria-label="Pause cover animation">Pause</button></div>
-        <div class="cover-chapters">${reelChapters.map((chapter, index) => `<button type="button" class="cover-chapter" data-cover-chapter="${index}" aria-label="Show ${chapter.title} scene" ${index === 0 ? 'aria-current="true"' : ''}><span>${chapter.label}</span><span class="cover-chapter-track"><i></i></span></button>`).join('')}</div>
-        <a class="cover-next" href="#image-studies">Next: Photography <span aria-hidden="true">↓</span></a>
+        <button type="button" class="cover-play-toggle" aria-label="Pause cover animation" title="Pause"><span class="cover-play-icon" aria-hidden="true"></span></button>
+        <div class="cover-chapters">${reelChapters.map((chapter, index) => `<button type="button" class="cover-chapter" data-cover-chapter="${index}" aria-label="Show ${chapter.title} scene" ${index === 0 ? 'aria-current="true"' : ''}><span class="cover-chapter-track"><i></i></span></button>`).join('')}</div>
+        <a class="cover-next" href="#image-studies" aria-label="Next: Photography" title="Next: Photography"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a>
       </div>
     </div>
   </div>`;
@@ -105,8 +94,6 @@ export function initCoverReel() {
   const bars = buttons.map(button => button.querySelector('.cover-chapter-track i'));
   const stage = reel.querySelector('.cover-stage');
   const toggle = reel.querySelector('.cover-play-toggle');
-  const count = reel.querySelector('.cover-count');
-  const caption = reel.querySelector('.cover-chapter-caption');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const nextCard = document.getElementById('image-studies');
   let active = 0, elapsed = 0, lastTime = null, frame = null;
@@ -142,9 +129,6 @@ export function initCoverReel() {
       if (i === active) button.setAttribute('aria-current', 'true');
       else button.removeAttribute('aria-current');
     });
-    count.textContent = `${String(active + 1).padStart(2, '0')} / ${String(shots.length).padStart(2, '0')}`;
-    caption.querySelector('strong').textContent = reelChapters[active].title;
-    caption.querySelector('p').textContent = reelChapters[active].detail;
     renderProgress();
   }
   function run(now) {
@@ -169,8 +153,10 @@ export function initCoverReel() {
   function sync() {
     const playing = visible && !paused && !reduced.matches && !document.hidden && !document.body.classList.contains('preloader-active');
     reel.classList.toggle('is-playing', playing);
-    toggle.textContent = paused || reduced.matches ? 'Play' : 'Pause';
-    toggle.setAttribute('aria-label', paused || reduced.matches ? 'Play cover animation' : 'Pause cover animation');
+    const isPaused = paused || reduced.matches;
+    toggle.classList.toggle('is-paused', isPaused);
+    toggle.setAttribute('aria-label', isPaused ? 'Play cover animation' : 'Pause cover animation');
+    toggle.setAttribute('title', isPaused ? 'Play' : 'Pause');
     toggle.disabled = reduced.matches;
     if (playing && frame === null) {
       lastTime = null;
