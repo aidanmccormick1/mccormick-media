@@ -123,6 +123,35 @@ menu.addEventListener('click',()=>{const expanded=menu.getAttribute('aria-expand
 
 
 document.body.classList.add(`page-${page}`);
+if(page==='home') {
+ const header=document.querySelector('.header');
+ let revealTimer;
+ const revealHomeNav=()=>{
+  if(document.body.classList.contains('home-nav-visible'))return;
+  clearTimeout(revealTimer);
+  document.body.classList.remove('home-nav-pending');
+  document.body.classList.add('home-nav-visible');
+  header.removeAttribute('inert');
+  header.removeAttribute('aria-hidden');
+  window.removeEventListener('scroll',onHomeScroll);
+  document.removeEventListener('keydown',onHomeNavKey);
+  document.removeEventListener('focusin',revealHomeNav);
+ };
+ const onHomeScroll=()=>{if(window.scrollY>32)revealHomeNav();};
+ const onHomeNavKey=event=>{if(event.key==='Tab')revealHomeNav();};
+ if(header) {
+  if(window.scrollY>32) document.body.classList.add('home-nav-visible');
+  else {
+   document.body.classList.add('home-nav-pending');
+   header.setAttribute('inert','');
+   header.setAttribute('aria-hidden','true');
+   window.addEventListener('scroll',onHomeScroll,{passive:true});
+   document.addEventListener('keydown',onHomeNavKey);
+   document.addEventListener('focusin',revealHomeNav);
+   revealTimer=setTimeout(revealHomeNav,10000);
+  }
+ }
+}
 initCoverReel();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let motionOff = reducedMotion.matches;
