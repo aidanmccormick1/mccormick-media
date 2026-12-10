@@ -1,6 +1,5 @@
 const reelChapters = [
   { label: 'Photo', title: 'Photography', detail: 'Compose, find focus, and capture the moment.', duration: 5000, tone: 'capture' },
-  { label: 'Film', title: 'Film & editing', detail: 'Cut footage, layer graphics, and shape the sound.', duration: 7000, tone: 'motion' },
   { label: 'Web', title: 'Web & digital', detail: 'Build experiences that work across screens.', duration: 5000, tone: 'digital' }
 ];
 
@@ -25,7 +24,6 @@ function route(path) {
 }
 
 const captureRoute = 'M-300 680 H235 Q285 680 285 630 V490 Q285 440 335 440 H875 Q925 440 925 390 V250 Q925 200 975 200 H1500';
-const motionRoute = 'M-300 770 H85 Q130 770 130 725 V705 H1080 Q1140 705 1140 645 V240 Q1140 185 1200 185 H1500';
 const digitalRoute = 'M-300 700 H220 Q270 700 270 650 V565 Q270 520 315 520 H855 Q900 520 900 475 V200 Q900 155 950 155 H1500';
 
 function captureWorld() {
@@ -47,48 +45,6 @@ function captureWorld() {
     solid(390, 260, 420, 270, 16, 'display-device', 46, 'display-rise', viewfinder()),
     worldLabel(215, 568, 2, '01 / COMPOSE'), worldLabel(558, 568, 2, '02 / FOCUS'), worldLabel(843, 568, 2, '03 / CAPTURE'));
   return route(captureRoute) + parts.join('');
-}
-
-function waveMarkup(seed) {
-  const bars = Array.from({ length: 80 }, (_, i) => {
-    const envelope = 0.27 + 0.73 * Math.abs(Math.sin((i + seed) * .19));
-    const amplitude = 2 + 13 * envelope * Math.abs(Math.sin(i * 1.73 + seed) * Math.cos(i * .61 + seed));
-    return `M${i * 4 + 2} ${16 - amplitude}v${amplitude * 2}`;
-  }).join('');
-  return `<svg class="clip-wave" viewBox="0 0 320 32" preserveAspectRatio="none"><path d="${bars}"/></svg>`;
-}
-
-function videoClip(label, variant, name) {
-  return `<div class="clip-title"><span>${label}</span><small>${name}</small></div><div class="clip-frames">${Array.from({ length: 4 }, (_, i) => renderedScene((variant + i) % 4)).join('')}</div>`;
-}
-
-function audioClip(label, seed) {
-  return `<div class="clip-title"><span>${label}</span></div>${waveMarkup(seed)}`;
-}
-
-function timelineSurface() {
-  return `<div class="timeline-surface"><div class="timeline-board-header"><span>EDIT / SEQUENCE 01</span><span class="timeline-timecode">00:00:00</span></div><div class="timeline-ruler">${Array.from({ length: 7 }, (_, i) => `<span>00:${String(i * 2).padStart(2, '0')}</span>`).join('')}</div><div class="timeline-lane-grid"></div>${[['V2','Graphics'],['V1','Footage'],['A1','Dialogue'],['A2','Music']].map(([track, name], i) => `<div class="timeline-track-label" style="--lane:${i}"><strong>${track}</strong><span>${name}</span><i></i></div>`).join('')}<div class="timeline-board-footer"><span>24 FPS / 1920 × 1080</span><span>VIDEO + AUDIO</span></div></div>`;
-}
-
-function motionWorld() {
-  const parts = [solid(100, 224, 1000, 480, 22, 'timeline-base', 0, '', timelineSurface()),
-    solid(420, 68, 360, 144, 10, 'foundation'),
-    solid(475, 94, 250, 100, 25, 'slate', 10),
-    solid(383, 55, 434, 166, 16, 'display-device', 35, 'display-rise', `<div class="program-monitor"><div class="program-monitor-head">PROGRAM MONITOR <span class="program-clip">ESTABLISHING</span></div><div class="program-preview">${Array.from({length:4}, (_, i) => `<div class="program-frame${i === 0 ? ' is-current' : ''}">${renderedScene(i)}</div>`).join('')}</div><div class="program-monitor-foot"><span>●</span> SEQUENCE 01 <span>24 FPS</span></div></div>`)];
-  const timelineX = 244;
-  const clip = (start, width, y, material, content) => solid(timelineX + start, y, width, 54, 8, material, 22, '', content);
-  parts.push(clip(5, 186, 328, 'clip-graphics', '<div class="clip-title">Opening title</div><div class="clip-graphic-text">PHOTO. FILM. WEB.</div>'),
-    clip(630, 180, 328, 'clip-graphics', '<div class="clip-title">End card</div><div class="clip-graphic-text">FINAL FRAME</div>'),
-    clip(5, 192, 406, 'clip-video', videoClip('Establishing', 0, '01')),
-    clip(203, 218, 406, 'clip-video', videoClip('Detail', 1, '02')),
-    clip(427, 201, 406, 'clip-video', videoClip('Motion', 2, '03')),
-    clip(634, 176, 406, 'clip-video', videoClip('Close', 3, '04')),
-    clip(5, 388, 484, 'clip-audio', audioClip('Dialogue / take 01', 2)),
-    clip(404, 406, 484, 'clip-audio', audioClip('Dialogue / take 02', 4)),
-    clip(5, 805, 562, 'clip-music', audioClip('Music bed', 7)),
-    `<div class="timeline-playhead"><div class="timeline-playhead-motion"><span>PLAYHEAD</span><i></i></div></div>`);
-  parts.push(solid(38, 46, 84, 90, 32, 'slate'), solid(1095, 745, 130, 92, 25, 'slate'));
-  return route(motionRoute) + parts.join('');
 }
 
 function webScreen(mobile = false) {
@@ -119,7 +75,7 @@ function digitalWorld() {
 }
 
 export function coverReel() {
-  const worlds = [captureWorld(), motionWorld(), digitalWorld()];
+  const worlds = [captureWorld(), digitalWorld()];
   return `<div class="cover-reel" aria-label="Creative work in motion">
     <div class="cover-stage" aria-hidden="true">
       ${reelChapters.map((chapter, i) => `<div class="cover-shot shot-${chapter.tone}${i === 0 ? ' is-active' : ''}" style="--shot-duration:${chapter.duration}ms"><div class="reel-world"><div class="reel-ground"></div><div class="reel-world-drift">${worlds[i]}</div></div></div>`).join('')}
@@ -133,7 +89,7 @@ export function coverReel() {
       </div>
       <div class="cover-reel-controls" role="group" aria-label="Cover animation controls">
         <div class="cover-chapter-caption"><strong>${reelChapters[0].title}</strong><p>${reelChapters[0].detail}</p></div>
-        <div class="cover-control-top"><span class="cover-count" aria-hidden="true">01 / 03</span><button type="button" class="cover-play-toggle" aria-label="Pause cover animation">Pause</button></div>
+        <div class="cover-control-top"><span class="cover-count" aria-hidden="true">01 / 02</span><button type="button" class="cover-play-toggle" aria-label="Pause cover animation">Pause</button></div>
         <div class="cover-chapters">${reelChapters.map((chapter, index) => `<button type="button" class="cover-chapter" data-cover-chapter="${index}" aria-label="Show ${chapter.title} scene" ${index === 0 ? 'aria-current="true"' : ''}><span>${chapter.label}</span><span class="cover-chapter-track"><i></i></span></button>`).join('')}</div>
         <a class="cover-next" href="#image-studies">Next: Photography <span aria-hidden="true">↓</span></a>
       </div>
@@ -151,15 +107,10 @@ export function initCoverReel() {
   const toggle = reel.querySelector('.cover-play-toggle');
   const count = reel.querySelector('.cover-count');
   const caption = reel.querySelector('.cover-chapter-caption');
-  const timecode = reel.querySelector('.timeline-timecode');
-  const programFrames = [...reel.querySelectorAll('.program-frame')];
-  const videoClips = [...reel.querySelectorAll('.clip-video')];
-  const programClip = reel.querySelector('.program-clip');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const nextCard = document.getElementById('image-studies');
   let active = 0, elapsed = 0, lastTime = null, frame = null;
   let visible = false, paused = reduced.matches;
-  let currentFilmClip = -1;
   let canAdvance = !location.hash && window.scrollY < 32 && !reduced.matches;
   const initialScroll = window.scrollY;
 
@@ -180,19 +131,6 @@ export function initCoverReel() {
       const fraction = index < active ? 1 : index === active ? Math.min(1, elapsed / reelChapters[active].duration) : 0;
       bar.style.transform = `scaleX(${fraction})`;
     });
-    if (active === 1 && timecode) {
-      const frames = Math.min(288, Math.floor(elapsed / reelChapters[active].duration * 288));
-      const value = `00:${String(Math.floor(frames / 24)).padStart(2, '0')}:${String(frames % 24).padStart(2, '0')}`;
-      if (timecode.textContent !== value) timecode.textContent = value;
-      const position = elapsed / reelChapters[active].duration * 812;
-      const clipIndex = position >= 634 ? 3 : position >= 427 ? 2 : position >= 203 ? 1 : 0;
-      if (clipIndex !== currentFilmClip) {
-        currentFilmClip = clipIndex;
-        programFrames.forEach((item, i) => item.classList.toggle('is-current', i === clipIndex));
-        videoClips.forEach((item, i) => item.classList.toggle('is-cut-current', i === clipIndex));
-        programClip.textContent = ['ESTABLISHING', 'DETAIL', 'MOTION', 'CLOSE'][clipIndex];
-      }
-    }
   }
   function select(index) {
     reel.classList.remove('is-manual');
