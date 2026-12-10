@@ -71,15 +71,17 @@ Direct live-site links are always available for third-party embed restrictions.
 Typography restores the original Bebas Neue headings and Inter body text.
 
 ## Cover sequence
-The opening is a sixteen-second continuous orthographic 3D tour. A single blue
-route passes a rendered viewfinder, desktop and mobile layouts, and an AI processing
-hub with input, build, and automation modules. The marker and camera sample the
-same rounded SVG path, with a slight look-ahead and smooth changes in viewing angle.
-Oversized, layered typography introduces FULL-STACK CREATIVE with a FILM · PHOTO ·
-WEB subline, then AI-DRIVEN SYSTEMS as the tour reaches the processing hub. The
-entire environment is rendered locally from HTML and CSS geometry and inline SVG,
-without photographs or video. Icon controls provide pause, chapter selection,
-and skip.
+The opening is a twenty-two-second continuous orthographic 3D tour. One blue route
+visits a physical camera rig with a layered cylindrical lens, a four-track editing
+desk with a synchronized playhead and changing program monitor, a code editor with
+highlighted lines and responsive website previews, and a connected hub of three
+animated AI agents. The camera follows the same rounded path as the marker and
+adjusts its framing above each station. The bold, solid foreground titles read
+FULL-STACK CREATIVE with a FILM · PHOTO · WEB subline and AI-DRIVEN SYSTEMS near the
+end. Small station names identify the active section without obscuring the art.
+All scenes use local HTML and CSS geometry and inline SVG rather than photographs
+or video; distant stations are not drawn. The controls allow pause, direct selection
+of each of the four stations, and skip.
 The first uninterrupted sequence advances once to the photography card; interaction
 immediately cancels the automatic advance. Returning to the cover resumes looping
 playback. Pausing, leaving the viewport, or hiding the tab stops playback.

@@ -1,13 +1,15 @@
-const TOUR_DURATION = 16000;
-const TOUR_WIDTH = 3500;
+const TOUR_DURATION = 22000;
+const TOUR_WIDTH = 4800;
 const TOUR_HEIGHT = 880;
 const reelChapters = [
-  { title: 'Full-stack creative', start: 0, end: .65, focus: .27 },
-  { title: 'AI-driven systems', start: .65, end: 1, focus: .86 }
+  { title: 'Camera', start: 0, end: .24, focus: .12 },
+  { title: 'Editing timeline', start: .24, end: .50, focus: .37 },
+  { title: 'Code and web', start: .50, end: .75, focus: .63 },
+  { title: 'AI agents', start: .75, end: 1, focus: .91 }
 ];
 
-function solid(x, y, w, d, h, material = 'slate', base = 0, motion = '', content = '') {
-  return `<div class="reel-solid ${material} ${motion}" style="--x:${x}px;--y:${y}px;--w:${w}px;--d:${d}px;--h:${h}px;--base:${base}px"><div class="solid-top">${content}</div><span class="solid-front"></span><span class="solid-back"></span><span class="solid-left"></span><span class="solid-right"></span></div>`;
+function solid(x, y, w, d, h, material = 'slate', base = 0, motion = '', content = '', front = '') {
+  return `<div class="reel-solid ${material} ${motion}" style="--x:${x}px;--y:${y}px;--w:${w}px;--d:${d}px;--h:${h}px;--base:${base}px"><div class="solid-top">${content}</div><span class="solid-front">${front}</span><span class="solid-back"></span><span class="solid-left"></span><span class="solid-right"></span></div>`;
 }
 
 function renderedScene(variant = 0) {
@@ -18,7 +20,7 @@ function viewfinder() {
   return `<div class="capture-display"><div class="capture-display-bar"><span>VIEWFINDER</span><span>AF-C</span></div><div class="capture-preview">${renderedScene()}<div class="composition-guides"></div><div class="capture-focus"><i></i><i></i><i></i><i></i></div></div><div class="capture-display-bar exposure-label"><span>1/250</span><span>F 2.8</span><span>ISO 100</span></div></div>`;
 }
 
-const tourPath = 'M-180 650 H80 Q145 650 145 585 V510 Q145 450 205 450 H960 Q1035 450 1035 525 V590 Q1035 660 1105 660 H1230 Q1300 660 1300 590 V560 H2180 Q2250 560 2250 490 V390 Q2250 320 2320 320 H2390 Q2450 320 2450 380 V475 Q2450 525 2500 525 H3120 Q3190 525 3190 595 V625 Q3190 680 3245 680 H3520';
+const tourPath = 'M-180 680 H120 Q200 680 200 600 V580 Q200 520 260 520 H1050 Q1120 520 1120 590 V660 Q1120 750 1205 750 H2170 Q2240 750 2240 675 V600 Q2240 530 2310 530 H3350 Q3420 530 3420 600 V620 Q3420 680 3490 680 H3560 Q3630 680 3630 610 V585 Q3630 520 3695 520 H4530 Q4600 520 4600 590 V640 Q4600 700 4660 700 H4860';
 
 function route() {
   return `<svg class="tour-route" viewBox="0 0 ${TOUR_WIDTH} ${TOUR_HEIGHT}" overflow="visible" aria-hidden="true"><path class="route-channel tour-route-geometry" d="${tourPath}"/><path class="route-trace" d="${tourPath}"/><path class="route-signal-halo" pathLength="1000" d="${tourPath}"/><path class="route-signal" pathLength="1000" d="${tourPath}"/></svg><div class="tour-marker"><i></i></div>`;
@@ -26,21 +28,63 @@ function route() {
 
 function captureWorld() {
   const parts = [
-    solid(208, 320, 120, 87, 14, 'foundation'), solid(208, 473, 120, 81, 14, 'foundation'),
-    solid(840, 320, 120, 87, 14, 'foundation'), solid(840, 473, 120, 81, 14, 'foundation'),
-    solid(100, 260, 110, 110, 25, 'slate'), solid(100, 260, 110, 110, 12, 'silver', 25),
-    solid(1080, 480, 100, 130, 42, 'slate'), solid(1010, 685, 190, 84, 12, 'foundation'),
-    solid(140, 80, 240, 110, 32, 'slate'), solid(920, 75, 110, 85, 60, 'silver'),
-    solid(90, 755, 240, 95, 35, 'slate'), solid(730, 720, 180, 100, 25, 'slate')
+    solid(292, 125, 438, 362, 16, 'foundation'), solid(403, 203, 208, 170, 21, 'silver', 16),
+    solid(462, 236, 92, 84, 46, 'camera-body', 37),
+    solid(370, 170, 278, 170, 145, 'camera-body', 83, '', '<div class="camera-top-label">CAMERA</div>'),
+    solid(370, 220, 53, 117, 139, 'camera-grip', 83),
+    solid(454, 199, 119, 86, 33, 'camera-body', 228),
+    solid(478, 210, 71, 24, 8, 'silver', 261),
+    solid(584, 194, 42, 44, 8, 'silver', 228, '', '<div class="camera-dial"></div>'),
+    solid(390, 185, 42, 42, 8, 'silver', 228, '', '<div class="camera-dial"></div>'),
+    solid(752, 185, 306, 235, 15, 'foundation'), solid(813, 215, 177, 130, 34, 'slate', 15),
+    solid(749, 184, 310, 213, 15, 'display-device', 49, '', viewfinder()),
+    solid(120, 130, 120, 107, 48, 'tower'), solid(1030, 70, 105, 90, 62, 'tower'),
+    solid(330, 665, 210, 92, 28, 'slate'), solid(800, 687, 170, 103, 46, 'tower')
   ];
-  [240, 875].forEach((x, i) => {
-    const height = [100, 120][i];
-    parts.push(solid(x, 345, 45, 48, height, 'silver', 14), solid(x, 487, 45, 48, height, 'silver', 14),
-      solid(x, 345, 45, 190, 28, 'silver', height + 14),
-      solid(x + 8, 392, 29, 96, 3, 'accent', height + 42));
-  });
-  parts.push(solid(360, 130, 480, 310, 12, 'foundation'), solid(445, 170, 310, 215, 34, 'slate', 12),
-    solid(390, 150, 420, 270, 16, 'display-device', 46, '', viewfinder()));
+  const lensRings = Array.from({length: 24}, (_, i) => {
+    const diameter = i < 4 ? 150 : i < 14 ? 136 : 156;
+    return `<span class="lens-disc${i === 23 ? ' lens-glass' : ''}${i % 4 === 0 ? ' lens-ring' : ''}" style="--diameter:${diameter}px;--depth:${i * 5.5}px"></span>`;
+  }).join('');
+  parts.push(`<div class="camera-lens">${lensRings}</div>`);
+  return parts.join('');
+}
+
+function waveMarkup(seed) {
+  const bars = Array.from({length: 96}, (_, i) => {
+    const amplitude = 2 + 13 * (.25 + .75 * Math.abs(Math.sin((i + seed) * .19))) * Math.abs(Math.sin(i * 1.73 + seed) * Math.cos(i * .61 + seed));
+    return `M${i * 3.33 + 1} ${16 - amplitude}v${amplitude * 2}`;
+  }).join('');
+  return `<svg class="clip-wave" viewBox="0 0 320 32" preserveAspectRatio="none"><path d="${bars}"/></svg>`;
+}
+
+function videoClip(label, variant, name) {
+  return `<div class="clip-title"><span>${label}</span><small>${name}</small></div><div class="clip-frames">${Array.from({length:4}, (_, i) => renderedScene((variant + i) % 4)).join('')}</div>`;
+}
+
+function audioClip(label, seed) {
+  return `<div class="clip-title"><span>${label}</span></div>${waveMarkup(seed)}`;
+}
+
+function timelineSurface() {
+  return `<div class="timeline-surface"><div class="timeline-board-header"><span>EDIT / SEQUENCE 01</span><span class="timeline-timecode">00:00:00</span></div><div class="timeline-ruler">${Array.from({length:7}, (_, i) => `<span>00:${String(i * 2).padStart(2, '0')}</span>`).join('')}</div><div class="timeline-lane-grid"></div>${[['V2','Graphics'],['V1','Footage'],['A1','Dialogue'],['A2','Music']].map(([track, name], i) => `<div class="timeline-track-label" style="--lane:${i}"><strong>${track}</strong><span>${name}</span><i></i></div>`).join('')}<div class="timeline-board-footer"><span>24 FPS / 1920 × 1080</span><span>VIDEO + AUDIO</span></div></div>`;
+}
+
+function editingWorld() {
+  const parts = [solid(90, 222, 1020, 484, 24, 'timeline-base', 0, '', timelineSurface()),
+    solid(408, 68, 384, 142, 10, 'foundation'), solid(475, 94, 250, 100, 25, 'slate', 10),
+    solid(365, 45, 470, 176, 16, 'display-device', 35, '', `<div class="program-monitor"><div class="program-monitor-head">PROGRAM <span class="program-clip">ESTABLISHING</span></div><div class="program-preview">${Array.from({length:4}, (_, i) => `<div class="program-frame${i === 0 ? ' is-current' : ''}">${renderedScene(i)}</div>`).join('')}</div><div class="program-monitor-foot"><span>●</span> SEQUENCE 01 <span>24 FPS</span></div></div>`)];
+  const clip = (start, width, y, material, content) => solid(234 + start, y, width, 54, 8, material, 24, '', content);
+  parts.push(clip(5, 186, 326, 'clip-graphics','<div class="clip-title">Opening title</div><div class="clip-graphic-text">FULL-STACK CREATIVE</div>'),
+    clip(630, 180, 326, 'clip-graphics','<div class="clip-title">End card</div><div class="clip-graphic-text">FINAL FRAME</div>'),
+    clip(5, 192, 404, 'clip-video', videoClip('Establishing', 0, '01')),
+    clip(203, 218, 404, 'clip-video', videoClip('Detail', 1, '02')),
+    clip(427, 201, 404, 'clip-video', videoClip('Motion', 2, '03')),
+    clip(634, 176, 404, 'clip-video', videoClip('Close', 3, '04')),
+    clip(5, 388, 482, 'clip-audio', audioClip('Dialogue / take 01', 2)),
+    clip(404, 406, 482, 'clip-audio', audioClip('Dialogue / take 02', 4)),
+    clip(5, 805, 560, 'clip-music', audioClip('Music bed', 7)),
+    '<div class="timeline-playhead"><div class="timeline-playhead-motion"><span>PLAYHEAD</span><i></i></div></div>',
+    solid(22, 100, 120, 92, 27, 'slate'), solid(1020, 85, 128, 100, 46, 'tower'));
   return parts.join('');
 }
 
@@ -48,57 +92,76 @@ function webScreen(mobile = false) {
   return `<div class="web-screen ${mobile ? 'web-screen-mobile' : 'web-screen-desktop'}"><div class="web-browser-bar"><span class="web-browser-dots"><i></i><i></i><i></i></span><span>${mobile ? 'MOBILE' : 'RESPONSIVE LAYOUT'}</span></div><div class="web-design-page"><div class="web-design-nav"><strong>STUDIO</strong><span>WORK / ABOUT</span></div><div class="web-design-main"><div><strong>Made to<br>move.</strong><span class="web-design-button">Selected work</span></div>${renderedScene(3)}</div><div class="web-design-footer"><span>DESIGN</span><span>DEVELOPMENT</span></div></div></div>`;
 }
 
-function digitalWorld() {
-  const parts = [];
-  const towers = [
-    [180, 125, 90, 90, 42, 'slate'], [950, 90, 110, 100, 110, 'tower'],
-    [65, 280, 100, 105, 85, 'tower'], [1050, 440, 95, 100, 70, 'silver'],
-    [130, 670, 110, 95, 36, 'silver'], [495, 705, 155, 95, 42, 'slate'], [840, 700, 110, 85, 70, 'tower']
+function codeScreen() {
+  const lines = [
+    '<b>export function</b> renderProject(project) {',
+    '  <b>return</b> {',
+    '    title: project.<em>name</em>,',
+    '    media: project.<em>assets</em>,',
+    '    layout: <i>\'responsive\'</i>,',
+    '    motion: <b>true</b>,',
+    '  };',
+    '}'
   ];
-  for (const [x, y, w, d, h, mat] of towers) {
-    parts.push(solid(x - 10, y - 10, w + 20, d + 20, 8, 'foundation'));
-    parts.push(solid(x, y, w, d, h, mat, 8));
-    if (mat === 'tower') parts.push(solid(x + 8, y + 8, w - 16, 5, 3, 'accent', h + 8));
-  }
-  parts.push(solid(242, 140, 592, 386, 16, 'foundation'),
-    solid(275, 175, 530, 320, 26, 'display-device', 16, '', webScreen()),
-    solid(836, 234, 180, 315, 11, 'foundation'),
-    solid(853, 252, 146, 278, 25, 'display-device', 11, '', webScreen(true)),
-    solid(510, 586, 152, 64, 16, 'slate'),
-    solid(682, 586, 132, 64, 16, 'slate'),
-    '<svg class="device-link" viewBox="0 0 1200 880" aria-hidden="true"><path d="M806 335 H821 Q832 335 832 346 V389 Q832 400 843 400 H853"/><path class="device-link-pulse" pathLength="100" d="M806 335 H821 Q832 335 832 346 V389 Q832 400 843 400 H853"/></svg>');
+  return `<div class="tour-editor"><div class="code-editor-top"><span>portfolio.js</span><span>JAVASCRIPT</span></div><div class="code-editor-body"><div class="code-file-tree"><strong>PROJECT</strong><span>src</span><span class="code-file-current">portfolio.js</span><span>styles.css</span><span>index.html</span><span>assets</span></div><div class="code-lines">${lines.map((line, i) => `<div class="code-line${i === 0 ? ' is-current' : ''}"><small>${i+1}</small><code>${line}</code></div>`).join('')}</div></div><div class="code-editor-foot"><span>UTF-8</span><span>Responsive layout</span></div></div>`;
+}
+
+function digitalWorld() {
+  const parts = [
+    solid(90, 125, 620, 335, 17, 'foundation'), solid(190, 169, 410, 245, 24, 'slate', 17),
+    solid(75, 119, 652, 322, 18, 'display-device', 41, '', codeScreen()),
+    solid(760, 155, 340, 251, 11, 'foundation'), solid(747, 142, 362, 240, 24, 'display-device', 11, '', webScreen()),
+    solid(927, 391, 136, 118, 12, 'foundation'),
+    solid(939, 376, 114, 140, 20, 'display-device', 12, '', webScreen(true)),
+    solid(90, 735, 130, 85, 30, 'slate'), solid(680, 730, 95, 100, 52, 'tower'), solid(1010, 60, 100, 75, 29, 'silver'),
+    '<svg class="device-link" viewBox="0 0 1200 880" aria-hidden="true"><path d="M727 280 H747 M921 382 V440 H939"/><path class="device-link-pulse" pathLength="100" d="M727 280 H747 M921 382 V440 H939"/></svg>'
+  ];
+  parts.push(solid(207, 449, 310, 65, 8, 'camera-body', 0, '', `<div class="tour-keyboard">${Array.from({length:44}, () => '<i></i>').join('')}</div>`));
   return parts.join('');
+}
+
+function robot(x, y, index, name) {
+  const parts = [
+    solid(0, 0, 160, 128, 12, 'foundation'),
+    solid(29, 30, 36, 49, 34, 'robot-dark', 12), solid(94, 30, 36, 49, 34, 'robot-dark', 12),
+    solid(36, 33, 88, 65, 76, 'robot-shell', 46, '', '', '<span class="bot-chest"><i></i><i></i></span>'),
+    solid(10, 36, 22, 50, 61, 'robot-shell', 56, 'bot-arm'),
+    solid(128, 36, 22, 50, 61, 'robot-shell', 56, 'bot-arm'),
+    solid(59, 44, 42, 40, 17, 'robot-dark', 122),
+    solid(32, 24, 96, 82, 67, 'robot-shell', 139, 'bot-head', '', '<span class="bot-face"><i></i><i></i></span>'),
+    solid(45, 35, 70, 55, 5, 'robot-dark', 206),
+    solid(74, 48, 12, 12, 14, 'accent', 211),
+    `<div class="bot-name">${name}</div>`
+  ];
+  return `<div class="tour-robot" data-bot="${index}" style="--bot-x:${x}px;--bot-y:${y}px">${parts.join('')}</div>`;
 }
 
 function aiWorld() {
   const parts = [
-    solid(2480, 160, 730, 310, 14, 'foundation'),
-    solid(2520, 208, 150, 122, 25, 'slate', 14, '', '<div class="tour-node"><span>INPUT</span><i></i><i></i><i></i></div>'),
-    solid(2700, 175, 260, 245, 24, 'slate', 14),
-    solid(2720, 195, 220, 205, 45, 'silver', 38),
-    solid(2745, 220, 170, 155, 14, 'display-device', 83, '', '<div class="tour-chip"><span>AI</span><i></i></div>'),
-    solid(3000, 205, 160, 94, 28, 'slate', 14, '', '<div class="tour-node tour-node-output"><span>BUILD</span><i></i><i></i></div>'),
-    solid(3000, 327, 160, 94, 28, 'slate', 14, '', '<div class="tour-node tour-node-output"><span>AUTOMATE</span><i></i><i></i></div>'),
-    solid(2520, 352, 140, 70, 18, 'slate', 14),
-    solid(2510, 685, 150, 105, 60, 'tower'), solid(2840, 680, 130, 95, 28, 'slate'), solid(3160, 720, 170, 110, 42, 'silver'),
-    solid(2350, 100, 100, 105, 55, 'tower'), solid(3260, 115, 130, 105, 90, 'tower')
+    solid(175, 92, 820, 405, 14, 'foundation'),
+    solid(469, 105, 262, 166, 24, 'slate', 14), solid(489, 120, 222, 135, 26, 'silver', 38),
+    solid(514, 134, 172, 105, 12, 'display-device', 64, '', '<div class="tour-chip"><span>AI</span><i></i></div>'),
+    robot(231, 327, 0, 'RESEARCH'), robot(521, 327, 1, 'BUILD'), robot(811, 327, 2, 'AUTOMATE'),
+    solid(72, 170, 92, 103, 70, 'tower'), solid(1043, 160, 115, 125, 68, 'tower'),
+    solid(350, 705, 140, 93, 35, 'slate'), solid(790, 700, 160, 103, 46, 'silver')
   ];
   for (let i = 0; i < 7; i++) {
-    parts.push(solid(2714 + i * 32, 167, 12, 27, 5, 'accent', 38), solid(2714 + i * 32, 401, 12, 27, 5, 'accent', 38));
+    parts.push(solid(487 + i * 32, 98, 12, 21, 5, 'accent', 38), solid(487 + i * 32, 256, 12, 21, 5, 'accent', 38));
   }
-  const traces = ['M2595 525 V355 H2595 V330', 'M2595 355 H2740 V325', 'M2830 420 V525', 'M2940 270 H3000', 'M2940 350 H3000', 'M3080 421 V525'];
-  parts.push(`<svg class="tour-ai-traces" viewBox="0 0 ${TOUR_WIDTH} ${TOUR_HEIGHT}">${traces.map(d => `<path d="${d}"/><path class="tour-ai-pulse" pathLength="100" d="${d}"/>`).join('')}</svg>`);
+  const traces = ['M600 270 V295 H311 V327', 'M600 270 V327', 'M600 295 H891 V327', 'M311 455 V520', 'M601 455 V520', 'M891 455 V520'];
+  parts.push(`<svg class="tour-ai-traces" viewBox="0 0 1200 880">${traces.map(d => `<path d="${d}"/><path class="tour-ai-pulse" pathLength="100" d="${d}"/>`).join('')}</svg>`);
   return parts.join('');
 }
 
 export function coverReel() {
-  const typography = layer => `<div class="tour-type-layer tour-type-${layer}"><div class="tour-title tour-title-creative"><strong><span>FULL-STACK</span><span>CREATIVE.</span></strong>${layer === 'front' ? '<span class="tour-subtitle">FILM · PHOTO · WEB</span>' : ''}</div><div class="tour-title tour-title-ai"><strong><span>AI-DRIVEN</span><span>SYSTEMS.</span></strong></div></div>`;
+  const typography = `<div class="tour-type-layer tour-type-front"><div class="tour-title tour-title-creative"><strong><span>FULL-STACK</span><span>CREATIVE.</span></strong><span class="tour-subtitle">FILM · PHOTO · WEB</span></div><div class="tour-title tour-title-ai"><strong><span>AI-DRIVEN</span><span>SYSTEMS.</span></strong></div></div>`;
   return `<div class="cover-reel" aria-label="Creative work in motion">
     <h1 class="cover-accessible-heading">Full-stack creative. AI-driven systems. Film, photo, web.</h1>
     <div class="cover-stage" aria-hidden="true">
-      <div class="cover-shot tour-shot is-active"><div class="tour-world tour-ground-world"><div class="reel-ground"></div></div>${typography('back')}<div class="tour-world tour-object-world">${route()}<div class="tour-zone">${captureWorld()}</div><div class="tour-zone tour-zone-web">${digitalWorld()}</div>${aiWorld()}</div>${typography('front')}</div>
+      <div class="cover-shot tour-shot is-active"><div class="tour-world tour-ground-world"><div class="reel-ground"></div></div><div class="tour-world tour-object-world">${route()}<div class="tour-zone">${captureWorld()}</div><div class="tour-zone tour-zone-edit">${editingWorld()}</div><div class="tour-zone tour-zone-code">${digitalWorld()}</div><div class="tour-zone tour-zone-ai">${aiWorld()}</div></div>${typography}</div>
     </div>
     <div class="cover-foreground">
+      <div class="tour-station-label" aria-hidden="true">01 / CAMERA</div>
       <div class="cover-reel-controls" role="group" aria-label="Cover animation controls">
         <button type="button" class="cover-play-toggle" aria-label="Pause cover animation" title="Pause"><span class="cover-play-icon" aria-hidden="true"></span></button>
         <div class="cover-chapters">${reelChapters.map((chapter, index) => `<button type="button" class="cover-chapter" data-cover-chapter="${index}" aria-label="Show ${chapter.title} scene" ${index === 0 ? 'aria-current="true"' : ''}><span class="cover-chapter-track"><i></i></span></button>`).join('')}</div>
@@ -116,9 +179,18 @@ export function initCoverReel() {
   const stage = reel.querySelector('.cover-stage');
   const toggle = reel.querySelector('.cover-play-toggle');
   const worlds = [...reel.querySelectorAll('.tour-world')];
+  const zones = [...reel.querySelectorAll('.tour-zone')];
   const path = reel.querySelector('.tour-route-geometry');
   const marker = reel.querySelector('.tour-marker');
   const signals = [...reel.querySelectorAll('.route-signal, .route-signal-halo')];
+  const stationLabel = reel.querySelector('.tour-station-label');
+  const playhead = reel.querySelector('.timeline-playhead-motion');
+  const timecode = reel.querySelector('.timeline-timecode');
+  const programClip = reel.querySelector('.program-clip');
+  const programFrames = [...reel.querySelectorAll('.program-frame')];
+  const clips = [...reel.querySelectorAll('.clip-video')];
+  const codeLines = [...reel.querySelectorAll('.code-line')];
+  const bots = [...reel.querySelectorAll('.tour-robot')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const nextCard = document.getElementById('image-studies');
   const length = path.getTotalLength();
@@ -128,6 +200,7 @@ export function initCoverReel() {
   let canAdvance = !location.hash && window.scrollY < 32 && !reduced.matches;
   const initialScroll = window.scrollY;
   let baseScale = 1;
+  let previousCut = -1, previousLine = -1, previousBot = -2;
 
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const smooth = v => { const x = clamp(v, 0, 1); return x * x * (3 - 2 * x); };
@@ -138,26 +211,51 @@ export function initCoverReel() {
     const distance = startDistance + (endDistance - startDistance) * p;
     const point = pointAt(distance), ahead = pointAt(distance + 145), behind = pointAt(distance - 115);
     const direction = Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * 180 / Math.PI;
+    const editFraming = smooth((point.x - 1000) / 260) * (1 - smooth((point.x - 2080) / 290));
     const x = point.x + (ahead.x - point.x) * .36;
-    const y = point.y - 112 + (ahead.y - point.y) * .22;
+    const y = point.y - 145 - 116 * editFraming + (ahead.y - point.y) * .22;
     const yaw = -25 + clamp(direction * .15, -11, 11);
-    const tilt = 51 - 5 * Math.sin(p * Math.PI);
-    const scale = baseScale * (1 + .045 * Math.sin(p * Math.PI * 2));
+    const tilt = 51 - 8 * editFraming + 2 * smooth((point.x - 3500) / 400);
+    const scale = baseScale * (1 - .065 * editFraming + .025 * Math.sin(p * Math.PI * 2));
     const transform = `scale(${scale.toFixed(4)}) rotateX(${tilt.toFixed(2)}deg) rotateZ(${yaw.toFixed(2)}deg) translate3d(${-x.toFixed(2)}px,${-y.toFixed(2)}px,0)`;
     worlds.forEach(world => { world.style.transform = transform; });
+    zones.forEach((zone, i) => zone.classList.toggle('is-distant', x < i * 1200 - 1450 || x > (i + 1) * 1200 + 1450));
     marker.style.transform = `translate3d(${point.x.toFixed(2)}px,${point.y.toFixed(2)}px,4px) translate(-50%,-50%)`;
     signals.forEach(signal => { signal.style.strokeDashoffset = String(55 - distance / length * 1000); });
 
-    const creativeIn = smooth((p - .035) / .085), creativeOut = smooth((p - .43) / .10);
-    const aiIn = smooth((p - .65) / .11);
+    const creativeIn = smooth((p - .015) / .07), creativeOut = smooth((p - .18) / .08);
+    const aiIn = smooth((p - .78) / .09);
     stage.style.setProperty('--creative-opacity', String(creativeIn * (1 - creativeOut)));
     stage.style.setProperty('--creative-y', `${(1 - creativeIn) * 45 - creativeOut * 35}px`);
     stage.style.setProperty('--ai-opacity', String(aiIn));
     stage.style.setProperty('--ai-y', `${(1 - aiIn) * 45}px`);
 
-    const chapter = p >= reelChapters[1].start ? 1 : 0;
+    const editProgress = clamp((point.x - 1250) / 920, 0, 1);
+    playhead.style.transform = `translateX(${editProgress * 100}%)`;
+    const filmFrames = Math.min(288, Math.floor(editProgress * 288));
+    const code = `00:${String(Math.floor(filmFrames / 24)).padStart(2, '0')}:${String(filmFrames % 24).padStart(2, '0')}`;
+    if (timecode.textContent !== code) timecode.textContent = code;
+    const cut = editProgress * 812 >= 634 ? 3 : editProgress * 812 >= 427 ? 2 : editProgress * 812 >= 203 ? 1 : 0;
+    if (cut !== previousCut) {
+      previousCut = cut;
+      programFrames.forEach((item, i) => item.classList.toggle('is-current', i === cut));
+      clips.forEach((item, i) => item.classList.toggle('is-cut-current', i === cut));
+      programClip.textContent = ['ESTABLISHING','DETAIL','MOTION','CLOSE'][cut];
+    }
+    const line = Math.floor(clamp((point.x - 2420) / 920, 0, .999) * codeLines.length);
+    if (line !== previousLine) {
+      previousLine = line;
+      codeLines.forEach((item, i) => item.classList.toggle('is-current', i === line));
+    }
+    const bot = point.x < 3630 ? -1 : clamp(Math.floor((point.x - 3630) / 295), 0, bots.length - 1);
+    if (bot !== previousBot) {
+      previousBot = bot;
+      bots.forEach((item, i) => item.classList.toggle('is-working', i === bot));
+    }
+    const chapter = reelChapters.findLastIndex(chapter => p >= chapter.start);
     if (chapter !== active) {
       active = chapter;
+      stationLabel.textContent = `${String(active + 1).padStart(2, '0')} / ${reelChapters[active].title.toUpperCase()}`;
       buttons.forEach((button, i) => {
         if (i === active) button.setAttribute('aria-current', 'true');
         else button.removeAttribute('aria-current');

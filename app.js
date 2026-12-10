@@ -1,5 +1,5 @@
 import { archivePhotos as originalArchivePhotos } from '/data/photo-archive.js';
-import { coverReel, initCoverReel } from '/js/cover-reel.js?v=6';
+import { coverReel, initCoverReel } from '/js/cover-reel.js?v=7';
 
 const preloader = document.querySelector('.site-preloader');
 if (preloader) {
