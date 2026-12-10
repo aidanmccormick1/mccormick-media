@@ -12,6 +12,11 @@ function solid(x, y, w, d, h, material = 'slate', base = 0, motion = '', content
   return `<div class="reel-solid ${material} ${motion}" style="--x:${x}px;--y:${y}px;--w:${w}px;--d:${d}px;--h:${h}px;--base:${base}px"><div class="solid-top">${content}</div><span class="solid-front">${front}</span><span class="solid-back"></span><span class="solid-left"></span><span class="solid-right"></span></div>`;
 }
 
+function lettering(x, y, width, lines, subline = '') {
+  const faces = Array.from({length: 10}, (_, i) => `<div class="scene-letter-face${i === 9 ? ' is-front' : ''}" style="--letter-depth:${(i - 9) * 2}px">${lines.map(line => `<span>${line}</span>`).join('')}</div>`).join('');
+  return solid(x - 18, y - 24, width + 36, 135, 12, 'letter-plinth', 0, '', subline ? `<div class="scene-letter-subtitle">${subline}</div>` : '<div class="scene-letter-edge"></div>') + `<div class="scene-lettering" style="--letter-x:${x}px;--letter-y:${y}px;--letter-width:${width}px">${faces}</div>`;
+}
+
 function renderedScene(variant = 0) {
   return `<div class="rendered-scene scene-variant-${variant}"><span class="scene-sun"></span><span class="scene-ridge ridge-back"></span><span class="scene-ridge ridge-front"></span><span class="scene-tower"></span><span class="scene-reflection"></span></div>`;
 }
@@ -39,7 +44,7 @@ function captureWorld() {
     solid(752, 185, 306, 235, 15, 'foundation'), solid(813, 215, 177, 130, 34, 'slate', 15),
     solid(749, 184, 310, 213, 15, 'display-device', 49, '', viewfinder()),
     solid(120, 130, 120, 107, 48, 'tower'), solid(1030, 70, 105, 90, 62, 'tower'),
-    solid(330, 665, 210, 92, 28, 'slate'), solid(800, 687, 170, 103, 46, 'tower')
+    lettering(275, 627, 765, ['FULL-STACK', 'CREATIVE.'], 'FILM · PHOTO · WEB')
   ];
   const lensRings = Array.from({length: 24}, (_, i) => {
     const diameter = i < 4 ? 150 : i < 14 ? 136 : 156;
@@ -72,10 +77,10 @@ function timelineSurface() {
 function editingWorld() {
   const parts = [solid(90, 222, 1020, 484, 24, 'timeline-base', 0, '', timelineSurface()),
     solid(408, 68, 384, 142, 10, 'foundation'), solid(475, 94, 250, 100, 25, 'slate', 10),
-    solid(365, 45, 470, 176, 16, 'display-device', 35, '', `<div class="program-monitor"><div class="program-monitor-head">PROGRAM <span class="program-clip">ESTABLISHING</span></div><div class="program-preview">${Array.from({length:4}, (_, i) => `<div class="program-frame${i === 0 ? ' is-current' : ''}">${renderedScene(i)}</div>`).join('')}</div><div class="program-monitor-foot"><span>●</span> SEQUENCE 01 <span>24 FPS</span></div></div>`)];
+    solid(365, 45, 470, 176, 16, 'display-device', 35, '', `<div class="program-monitor"><div class="program-monitor-head">PROGRAM <span class="program-clip">ESTABLISHING</span></div><div class="program-preview">${Array.from({length:4}, (_, i) => `<div class="program-frame${i === 0 ? ' is-current' : ''}">${renderedScene(i)}</div>`).join('')}<div class="program-title-overlay">FULL-STACK CREATIVE.</div></div><div class="program-monitor-foot"><span>●</span> SEQUENCE 01 <span>24 FPS</span></div></div>`)];
   const clip = (start, width, y, material, content) => solid(234 + start, y, width, 54, 8, material, 24, '', content);
   parts.push(clip(5, 186, 326, 'clip-graphics','<div class="clip-title">Opening title</div><div class="clip-graphic-text">FULL-STACK CREATIVE</div>'),
-    clip(630, 180, 326, 'clip-graphics','<div class="clip-title">End card</div><div class="clip-graphic-text">FINAL FRAME</div>'),
+    clip(630, 180, 326, 'clip-graphics','<div class="clip-title">End card</div><div class="clip-graphic-text">AI-DRIVEN SYSTEMS</div>'),
     clip(5, 192, 404, 'clip-video', videoClip('Establishing', 0, '01')),
     clip(203, 218, 404, 'clip-video', videoClip('Detail', 1, '02')),
     clip(427, 201, 404, 'clip-video', videoClip('Motion', 2, '03')),
@@ -84,26 +89,27 @@ function editingWorld() {
     clip(404, 406, 482, 'clip-audio', audioClip('Dialogue / take 02', 4)),
     clip(5, 805, 560, 'clip-music', audioClip('Music bed', 7)),
     '<div class="timeline-playhead"><div class="timeline-playhead-motion"><span>PLAYHEAD</span><i></i></div></div>',
+    '<div class="timeline-route-bridge"><svg class="timeline-bridge-ground" viewBox="0 0 1200 880"><path/></svg><div class="timeline-bridge-riser"></div><svg class="timeline-bridge-surface" viewBox="0 0 1200 880"><path/></svg></div>',
     solid(22, 100, 120, 92, 27, 'slate'), solid(1020, 85, 128, 100, 46, 'tower'));
   return parts.join('');
 }
 
 function webScreen(mobile = false) {
-  return `<div class="web-screen ${mobile ? 'web-screen-mobile' : 'web-screen-desktop'}"><div class="web-browser-bar"><span class="web-browser-dots"><i></i><i></i><i></i></span><span>${mobile ? 'MOBILE' : 'RESPONSIVE LAYOUT'}</span></div><div class="web-design-page"><div class="web-design-nav"><strong>STUDIO</strong><span>WORK / ABOUT</span></div><div class="web-design-main"><div><strong>Made to<br>move.</strong><span class="web-design-button">Selected work</span></div>${renderedScene(3)}</div><div class="web-design-footer"><span>DESIGN</span><span>DEVELOPMENT</span></div></div></div>`;
+  return `<div class="web-screen ${mobile ? 'web-screen-mobile' : 'web-screen-desktop'}"><div class="web-browser-bar"><span class="web-browser-dots"><i></i><i></i><i></i></span><span>${mobile ? 'MOBILE' : 'aidanmccormick.com'}</span></div><div class="web-design-page"><div class="web-design-nav"><strong>STUDIO</strong><span>WORK / ABOUT</span></div><div class="web-design-main"><div><strong>Full-stack<br>creative.</strong><span class="web-design-button">Selected work</span></div>${renderedScene(3)}</div><div class="web-design-footer"><span>FILM / PHOTO / WEB</span></div></div></div>`;
 }
 
 function codeScreen() {
   const lines = [
-    '<b>export function</b> renderProject(project) {',
-    '  <b>return</b> {',
-    '    title: project.<em>name</em>,',
-    '    media: project.<em>assets</em>,',
-    '    layout: <i>\'responsive\'</i>,',
-    '    motion: <b>true</b>,',
-    '  };',
-    '}'
+    '<b>const</b> cam = <i>\'a7S III / S-Log3\'</i>;',
+    '<b>const</b> cut = { fps: <em>24</em>, grade: <i>\'Rec.709\'</i> };',
+    '<b>const</b> route = <i>\'#78caff\'</i>; <span class="code-comment">// follow the blue</span>',
+    '<b>const</b> stack = [<i>\'film\', \'photo\', \'web\'</i>];',
+    '<b>const</b> bots = [<i>\'research\', \'build\', \'automate\'</i>];',
+    '<b>const</b> frameBudget = <em>1000 / 60</em>; <span class="code-comment">// no jank</span>',
+    '<b>export const</b> studio = { cam, cut, route,',
+    '  stack, bots, frameBudget };'
   ];
-  return `<div class="tour-editor"><div class="code-editor-top"><span>portfolio.js</span><span>JAVASCRIPT</span></div><div class="code-editor-body"><div class="code-file-tree"><strong>PROJECT</strong><span>src</span><span class="code-file-current">portfolio.js</span><span>styles.css</span><span>index.html</span><span>assets</span></div><div class="code-lines">${lines.map((line, i) => `<div class="code-line${i === 0 ? ' is-current' : ''}"><small>${i+1}</small><code>${line}</code></div>`).join('')}</div></div><div class="code-editor-foot"><span>UTF-8</span><span>Responsive layout</span></div></div>`;
+  return `<div class="tour-editor"><div class="code-editor-top"><span>studio.js</span><span>JAVASCRIPT</span></div><div class="code-editor-body"><div class="code-file-tree"><strong>PROJECT</strong><span>src</span><span class="code-file-current">studio.js</span><span>motion.css</span><span>agents.js</span><span>assets</span></div><div class="code-lines">${lines.map((line, i) => `<div class="code-line${i === 0 ? ' is-current' : ''}"><small>${i+1}</small><code>${line}</code></div>`).join('')}</div></div><div class="code-editor-foot"><span>UTF-8</span><span>capture → edit → ship</span></div></div>`;
 }
 
 function digitalWorld() {
@@ -143,7 +149,7 @@ function aiWorld() {
     solid(514, 134, 172, 105, 12, 'display-device', 64, '', '<div class="tour-chip"><span>AI</span><i></i></div>'),
     robot(231, 327, 0, 'RESEARCH'), robot(521, 327, 1, 'BUILD'), robot(811, 327, 2, 'AUTOMATE'),
     solid(72, 170, 92, 103, 70, 'tower'), solid(1043, 160, 115, 125, 68, 'tower'),
-    solid(350, 705, 140, 93, 35, 'slate'), solid(790, 700, 160, 103, 46, 'silver')
+    lettering(210, 635, 735, ['AI-DRIVEN', 'SYSTEMS.'])
   ];
   for (let i = 0; i < 7; i++) {
     parts.push(solid(487 + i * 32, 98, 12, 21, 5, 'accent', 38), solid(487 + i * 32, 256, 12, 21, 5, 'accent', 38));
@@ -154,11 +160,10 @@ function aiWorld() {
 }
 
 export function coverReel() {
-  const typography = `<div class="tour-type-layer tour-type-front"><div class="tour-title tour-title-creative"><strong><span>FULL-STACK</span><span>CREATIVE.</span></strong><span class="tour-subtitle">FILM · PHOTO · WEB</span></div><div class="tour-title tour-title-ai"><strong><span>AI-DRIVEN</span><span>SYSTEMS.</span></strong></div></div>`;
   return `<div class="cover-reel" aria-label="Creative work in motion">
     <h1 class="cover-accessible-heading">Full-stack creative. AI-driven systems. Film, photo, web.</h1>
     <div class="cover-stage" aria-hidden="true">
-      <div class="cover-shot tour-shot is-active"><div class="tour-world tour-ground-world"><div class="reel-ground"></div></div><div class="tour-world tour-object-world">${route()}<div class="tour-zone">${captureWorld()}</div><div class="tour-zone tour-zone-edit">${editingWorld()}</div><div class="tour-zone tour-zone-code">${digitalWorld()}</div><div class="tour-zone tour-zone-ai">${aiWorld()}</div></div>${typography}</div>
+      <div class="cover-shot tour-shot is-active"><div class="tour-world tour-ground-world"><div class="reel-ground"></div></div><div class="tour-world tour-object-world">${route()}<div class="tour-zone">${captureWorld()}</div><div class="tour-zone tour-zone-edit">${editingWorld()}</div><div class="tour-zone tour-zone-code">${digitalWorld()}</div><div class="tour-zone tour-zone-ai">${aiWorld()}</div></div></div>
     </div>
     <div class="cover-foreground">
       <div class="tour-station-label" aria-hidden="true">01 / CAMERA</div>
@@ -187,6 +192,11 @@ export function initCoverReel() {
   const playhead = reel.querySelector('.timeline-playhead-motion');
   const timecode = reel.querySelector('.timeline-timecode');
   const programClip = reel.querySelector('.program-clip');
+  const programTitle = reel.querySelector('.program-title-overlay');
+  const bridge = reel.querySelector('.timeline-route-bridge');
+  const bridgeGround = bridge.querySelector('.timeline-bridge-ground path');
+  const bridgeSurface = bridge.querySelector('.timeline-bridge-surface path');
+  const bridgeRiser = bridge.querySelector('.timeline-bridge-riser');
   const programFrames = [...reel.querySelectorAll('.program-frame')];
   const clips = [...reel.querySelectorAll('.clip-video')];
   const codeLines = [...reel.querySelectorAll('.code-line')];
@@ -199,7 +209,7 @@ export function initCoverReel() {
   let visible = false, paused = reduced.matches;
   let canAdvance = !location.hash && window.scrollY < 32 && !reduced.matches;
   const initialScroll = window.scrollY;
-  let baseScale = 1;
+  let baseScale = 1, stageWidth = 0;
   let previousCut = -1, previousLine = -1, previousBot = -2;
 
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -216,25 +226,31 @@ export function initCoverReel() {
     const y = point.y - 145 - 116 * editFraming + (ahead.y - point.y) * .22;
     const yaw = -25 + clamp(direction * .15, -11, 11);
     const tilt = 51 - 8 * editFraming + 2 * smooth((point.x - 3500) / 400);
-    const scale = baseScale * (1 - .065 * editFraming + .025 * Math.sin(p * Math.PI * 2));
+    const titleFraming = smooth((p - .025) / .06) * (1 - smooth((p - .17) / .09)) + smooth((p - .78) / .10);
+    const mobileFit = stageWidth < 700 ? Math.min(baseScale, stageWidth / 850) : baseScale;
+    const scale = (baseScale + (mobileFit - baseScale) * titleFraming) * (1 - .065 * editFraming + .025 * Math.sin(p * Math.PI * 2));
     const transform = `scale(${scale.toFixed(4)}) rotateX(${tilt.toFixed(2)}deg) rotateZ(${yaw.toFixed(2)}deg) translate3d(${-x.toFixed(2)}px,${-y.toFixed(2)}px,0)`;
     worlds.forEach(world => { world.style.transform = transform; });
     zones.forEach((zone, i) => zone.classList.toggle('is-distant', x < i * 1200 - 1450 || x > (i + 1) * 1200 + 1450));
     marker.style.transform = `translate3d(${point.x.toFixed(2)}px,${point.y.toFixed(2)}px,4px) translate(-50%,-50%)`;
     signals.forEach(signal => { signal.style.strokeDashoffset = String(55 - distance / length * 1000); });
 
-    const creativeIn = smooth((p - .015) / .07), creativeOut = smooth((p - .18) / .08);
-    const aiIn = smooth((p - .78) / .09);
-    stage.style.setProperty('--creative-opacity', String(creativeIn * (1 - creativeOut)));
-    stage.style.setProperty('--creative-y', `${(1 - creativeIn) * 45 - creativeOut * 35}px`);
-    stage.style.setProperty('--ai-opacity', String(aiIn));
-    stage.style.setProperty('--ai-y', `${(1 - aiIn) * 45}px`);
-
     const editProgress = clamp((point.x - 1250) / 920, 0, 1);
     playhead.style.transform = `translateX(${editProgress * 100}%)`;
+    const onTimeline = point.x >= 1205 && point.x <= 2170 && Math.abs(point.y - 750) < 20;
+    bridge.classList.toggle('is-visible', onTimeline);
+    if (onTimeline) {
+      const localX = point.x - 1200, playX = 234 + editProgress * 812;
+      bridgeGround.setAttribute('d', `M${localX.toFixed(1)} ${point.y.toFixed(1)} Q${playX.toFixed(1)} 750 ${playX.toFixed(1)} 706`);
+      bridgeSurface.setAttribute('d', `M${playX.toFixed(1)} 706 V624`);
+      bridgeRiser.style.left = `${playX}px`;
+    }
     const filmFrames = Math.min(288, Math.floor(editProgress * 288));
     const code = `00:${String(Math.floor(filmFrames / 24)).padStart(2, '0')}:${String(filmFrames % 24).padStart(2, '0')}`;
     if (timecode.textContent !== code) timecode.textContent = code;
+    const title = editProgress < .23 ? 'FULL-STACK CREATIVE.' : editProgress >= .775 ? 'AI-DRIVEN SYSTEMS.' : '';
+    if (programTitle.textContent !== title) programTitle.textContent = title;
+    programTitle.classList.toggle('is-visible', !!title);
     const cut = editProgress * 812 >= 634 ? 3 : editProgress * 812 >= 427 ? 2 : editProgress * 812 >= 203 ? 1 : 0;
     if (cut !== previousCut) {
       previousCut = cut;
@@ -269,6 +285,7 @@ export function initCoverReel() {
 
   function sizeWorld() {
     const { clientWidth: w, clientHeight: h } = stage;
+    stageWidth = w;
     baseScale = w >= 700 ? Math.max(w / 1220, h / 800) : Math.max(w / 640, Math.min(h / 950, .92));
     renderTour();
   }

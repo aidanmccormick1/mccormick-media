@@ -76,9 +76,13 @@ visits a physical camera rig with a layered cylindrical lens, a four-track editi
 desk with a synchronized playhead and changing program monitor, a code editor with
 highlighted lines and responsive website previews, and a connected hub of three
 animated AI agents. The camera follows the same rounded path as the marker and
-adjusts its framing above each station. The bold, solid foreground titles read
-FULL-STACK CREATIVE with a FILM · PHOTO · WEB subline and AI-DRIVEN SYSTEMS near the
-end. Small station names identify the active section without obscuring the art.
+adjusts its framing above each station. FULL-STACK CREATIVE and AI-DRIVEN SYSTEMS
+are physical raised letter sculptures in the scene, not screen-fixed overlays;
+the camera pulls back on phones to frame the lettering. The blue route feeds
+directly into the editing playhead through a raised connector. The same phrases
+appear in the program monitor's title clips and in the rendered website preview.
+The illustrative studio.js code includes camera, grading, frame-budget, and agent
+references tied to the objects in the tour. Small station names identify each stop.
 All scenes use local HTML and CSS geometry and inline SVG rather than photographs
 or video; distant stations are not drawn. The controls allow pause, direct selection
 of each of the four stations, and skip.
