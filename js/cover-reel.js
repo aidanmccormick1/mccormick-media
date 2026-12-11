@@ -1,21 +1,15 @@
-const TOUR_DURATION = 22000;
+const TOUR_DURATION = 20000;
 const TOUR_WIDTH = 4800;
 const TOUR_HEIGHT = 880;
-const reelChapters = [
-  { title: 'Camera', start: 0, end: .24, focus: .12 },
-  { title: 'Editing timeline', start: .24, end: .50, focus: .37 },
-  { title: 'Code and web', start: .50, end: .75, focus: .63 },
-  { title: 'AI agents', start: .75, end: 1, focus: .91 }
+const stops = [
+  { x: 620, y: 290, tilt: 49, yaw: -22 },
+  { x: 1800, y: 400, tilt: 40, yaw: -10 },
+  { x: 3000, y: 320, tilt: 45, yaw: -16 },
+  { x: 4200, y: 285, tilt: 51, yaw: -23 }
 ];
 
 function solid(x, y, w, d, h, material = 'slate', base = 0, motion = '', content = '', front = '') {
   return `<div class="reel-solid ${material} ${motion}" style="--x:${x}px;--y:${y}px;--w:${w}px;--d:${d}px;--h:${h}px;--base:${base}px"><div class="solid-top">${content}</div><span class="solid-front">${front}</span><span class="solid-back"></span><span class="solid-left"></span><span class="solid-right"></span></div>`;
-}
-
-function lettering(x, y, width, lines, subline = '') {
-  const faces = Array.from({length: 2}, (_, i) => `<div class="scene-letter-face${i === 1 ? ' is-front' : ''}" style="--letter-depth:${(i - 1) * .8}px">${lines.map(line => `<span>${line}</span>`).join('')}</div>`).join('');
-  const plaque = `<div class="scene-letter-meta"><span>STUDIO · CALIFORNIA</span><span>${subline}</span></div>`;
-  return solid(x - 18, y - 24, width + 36, 160, 14, 'letter-plinth', 0, '', plaque) + `<div class="scene-lettering" style="--letter-x:${x}px;--letter-y:${y + 48}px;--letter-width:${width}px;--letter-z:132px">${faces}</div>`;
 }
 
 function renderedScene(variant = 0) {
@@ -45,7 +39,6 @@ function captureWorld() {
     solid(752, 185, 306, 235, 15, 'foundation'), solid(813, 215, 177, 130, 34, 'slate', 15),
     solid(749, 184, 310, 213, 15, 'display-device', 49, '', viewfinder()),
     solid(120, 130, 120, 107, 48, 'tower'), solid(1030, 70, 105, 90, 62, 'tower'),
-    lettering(150, 700, 765, ['FULL-STACK', 'CREATIVE.'], 'FILM · PHOTO · WEB · AI')
   ];
   const lensRings = Array.from({length: 24}, (_, i) => {
     const diameter = i < 4 ? 150 : i < 14 ? 136 : 156;
@@ -150,7 +143,6 @@ function aiWorld() {
     solid(514, 134, 172, 105, 12, 'display-device', 64, '', '<div class="tour-chip"><span>AI</span><i></i></div>'),
     robot(231, 327, 0, 'RESEARCH'), robot(521, 327, 1, 'BUILD'), robot(811, 327, 2, 'AUTOMATE'),
     solid(72, 170, 92, 103, 70, 'tower'), solid(1043, 160, 115, 125, 68, 'tower'),
-    lettering(155, 700, 735, ['AI-DRIVEN', 'SYSTEMS.'], 'RESEARCH · BUILD · AUTOMATE')
   ];
   for (let i = 0; i < 7; i++) {
     parts.push(solid(487 + i * 32, 98, 12, 21, 5, 'accent', 38), solid(487 + i * 32, 256, 12, 21, 5, 'accent', 38));
@@ -163,30 +155,19 @@ function aiWorld() {
 export function coverReel() {
   return `<div class="cover-reel" aria-label="Creative work in motion">
     <div class="cover-intro">
-      <p class="cover-kicker">SANTA BARBARA, CALIFORNIA</p>
       <h1 class="cover-title"><span>Aidan</span><span>McCormick</span></h1>
-      <p class="cover-summary">AI, media &amp; creative technology.</p>
-      <a class="cover-work-link" href="#image-studies">Explore the work <span aria-hidden="true">↘</span></a>
+      <p class="cover-summary">Photography, film, web design &amp; AI</p>
     </div>
     <div class="cover-stage" aria-hidden="true">
       <div class="cover-shot tour-shot is-active"><div class="tour-world tour-ground-world"><div class="reel-ground"></div></div><div class="tour-world tour-object-world">${route()}<div class="tour-zone">${captureWorld()}</div><div class="tour-zone tour-zone-edit">${editingWorld()}</div><div class="tour-zone tour-zone-code">${digitalWorld()}</div><div class="tour-zone tour-zone-ai">${aiWorld()}</div></div></div>
     </div>
-    <div class="cover-foreground">
-      <div class="tour-station-label" aria-hidden="true">01 / CAMERA</div>
-      <div class="cover-reel-controls" role="group" aria-label="Cover animation controls">
-        <button type="button" class="cover-play-toggle" aria-label="Pause cover animation" title="Pause"><span class="cover-play-icon" aria-hidden="true"></span></button>
-        <div class="cover-chapters">${reelChapters.map((chapter, index) => `<button type="button" class="cover-chapter" data-cover-chapter="${index}" aria-label="Show ${chapter.title} scene" ${index === 0 ? 'aria-current="true"' : ''}><span class="cover-chapter-track"><i></i></span></button>`).join('')}</div>
-        <a class="cover-next" href="#image-studies" aria-label="Next: Photography" title="Next: Photography"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a>
-      </div>
-    </div>
+    <button type="button" class="cover-play-toggle" aria-label="Pause animation"><span class="cover-play-icon" aria-hidden="true"></span></button>
   </div>`;
 }
 
 export function initCoverReel() {
   const reel = document.querySelector('.cover-reel');
   if (!reel) return;
-  const buttons = [...reel.querySelectorAll('.cover-chapter')];
-  const bars = buttons.map(button => button.querySelector('.cover-chapter-track i'));
   const stage = reel.querySelector('.cover-stage');
   const toggle = reel.querySelector('.cover-play-toggle');
   const worlds = [...reel.querySelectorAll('.tour-world')];
@@ -194,7 +175,6 @@ export function initCoverReel() {
   const path = reel.querySelector('.tour-route-geometry');
   const marker = reel.querySelector('.tour-marker');
   const signals = [...reel.querySelectorAll('.route-signal, .route-signal-halo')];
-  const stationLabel = reel.querySelector('.tour-station-label');
   const playhead = reel.querySelector('.timeline-playhead-motion');
   const timecode = reel.querySelector('.timeline-timecode');
   const programClip = reel.querySelector('.program-clip');
@@ -208,14 +188,10 @@ export function initCoverReel() {
   const codeLines = [...reel.querySelectorAll('.code-line')];
   const bots = [...reel.querySelectorAll('.tour-robot')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const nextCard = document.getElementById('image-studies');
   const length = path.getTotalLength();
-  const startDistance = 260, endDistance = length - 480;
-  let active = -1, elapsed = reduced.matches ? TOUR_DURATION * reelChapters[0].focus : 0, lastTime = null, frame = null;
+  let elapsed = 0, lastTime = null, frame = null;
   let visible = false, paused = reduced.matches;
-  let canAdvance = !location.hash && window.scrollY < 32 && !reduced.matches;
-  const initialScroll = window.scrollY;
-  let baseScale = 1, stageWidth = 0;
+  let baseScale = 1;
   let previousCut = -1, previousLine = -1, previousBot = -2;
 
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -223,18 +199,17 @@ export function initCoverReel() {
   const pointAt = distance => path.getPointAtLength(clamp(distance, 0, length));
 
   function renderTour() {
-    const p = clamp(elapsed / TOUR_DURATION, 0, 1);
-    const distance = startDistance + (endDistance - startDistance) * p;
-    const point = pointAt(distance), ahead = pointAt(distance + 145), behind = pointAt(distance - 115);
-    const direction = Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * 180 / Math.PI;
-    const editFraming = smooth((point.x - 1000) / 260) * (1 - smooth((point.x - 2080) / 290));
-    const x = point.x + (ahead.x - point.x) * .36;
-    const y = point.y - 145 - 116 * editFraming + (ahead.y - point.y) * .22;
-    const yaw = -25 + clamp(direction * .15, -11, 11);
-    const tilt = 51 - 8 * editFraming + 2 * smooth((point.x - 3500) / 400);
-    const titleFraming = smooth((p - .025) / .06) * (1 - smooth((p - .17) / .09)) + smooth((p - .78) / .10);
-    const mobileFit = stageWidth < 700 ? Math.min(baseScale, stageWidth / 850) : baseScale;
-    const scale = (baseScale + (mobileFit - baseScale) * titleFraming) * (1 - .065 * editFraming + .025 * Math.sin(p * Math.PI * 2));
+    const position = elapsed / TOUR_DURATION * stops.length;
+    const index = Math.min(Math.floor(position), stops.length - 1);
+    const phase = position - index;
+    const start = stops[index], end = stops[index + 1] || start;
+    const travel = start === end ? 0 : smooth((phase - .55) / .45);
+    const blend = key => start[key] + (end[key] - start[key]) * travel;
+    const x = blend('x'), y = blend('y');
+    const tilt = blend('tilt'), yaw = blend('yaw');
+    const scale = baseScale * (1 - .09 * Math.sin(Math.PI * travel));
+    const distance = 310 + (length - 760) * elapsed / TOUR_DURATION;
+    const point = pointAt(distance);
     const transform = `scale(${scale.toFixed(4)}) rotateX(${tilt.toFixed(2)}deg) rotateZ(${yaw.toFixed(2)}deg) translate3d(${-x.toFixed(2)}px,${-y.toFixed(2)}px,0)`;
     worlds.forEach(world => { world.style.transform = transform; });
     zones.forEach((zone, i) => zone.classList.toggle('is-distant', x < i * 1200 - 1450 || x > (i + 1) * 1200 + 1450));
@@ -274,62 +249,37 @@ export function initCoverReel() {
       previousBot = bot;
       bots.forEach((item, i) => item.classList.toggle('is-working', i === bot));
     }
-    const chapter = reelChapters.findLastIndex(chapter => p >= chapter.start);
-    if (chapter !== active) {
-      active = chapter;
-      stationLabel.textContent = `${String(active + 1).padStart(2, '0')} / ${reelChapters[active].title.toUpperCase()}`;
-      buttons.forEach((button, i) => {
-        if (i === active) button.setAttribute('aria-current', 'true');
-        else button.removeAttribute('aria-current');
-      });
-    }
-    bars.forEach((bar, i) => {
-      const {start, end} = reelChapters[i];
-      bar.style.transform = `scaleX(${clamp((p - start) / (end - start), 0, 1)})`;
-    });
   }
 
   function sizeWorld() {
     const { clientWidth: w, clientHeight: h } = stage;
-    stageWidth = w;
-    baseScale = w >= 700 ? Math.max(w / 1220, h / 800) : Math.max(w / 640, Math.min(h / 950, .92));
+    baseScale = Math.min(w / 1190, h / 740);
     renderTour();
   }
   sizeWorld();
   if ('ResizeObserver' in window) new ResizeObserver(sizeWorld).observe(stage);
   else window.addEventListener('resize', sizeWorld);
 
-  function select(index, reset = false) {
-    elapsed = reset ? 0 : TOUR_DURATION * reelChapters[index].focus;
-    lastTime = null;
-    renderTour();
-  }
   function run(now) {
-    frame = null;
-    if (lastTime !== null) elapsed = Math.min(TOUR_DURATION, elapsed + Math.min(now - lastTime, 100));
+    if (lastTime !== null) elapsed += Math.min(now - lastTime, 100);
     lastTime = now;
     if (elapsed >= TOUR_DURATION) {
-      if (canAdvance && nextCard) {
-        canAdvance = false;
-        renderTour();
-        reel.classList.remove('is-playing');
-        lastTime = null;
-        nextCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
-      }
-      select(0, true);
-      lastTime = now;
+      elapsed = TOUR_DURATION;
+      paused = true;
+      sync();
+    } else {
+      frame = requestAnimationFrame(run);
     }
     renderTour();
-    frame = requestAnimationFrame(run);
   }
   function sync() {
-    const playing = visible && !paused && !reduced.matches && !document.hidden && !document.body.classList.contains('preloader-active');
+    const playing = visible && !paused && !reduced.matches && !document.hidden;
     reel.classList.toggle('is-playing', playing);
     const isPaused = paused || reduced.matches;
     toggle.classList.toggle('is-paused', isPaused);
-    toggle.setAttribute('aria-label', isPaused ? 'Play cover animation' : 'Pause cover animation');
-    toggle.setAttribute('title', isPaused ? 'Play' : 'Pause');
+    const action = elapsed === TOUR_DURATION ? 'Replay' : isPaused ? 'Play' : 'Pause';
+    toggle.setAttribute('aria-label', action + ' animation');
+    toggle.setAttribute('title', action);
     toggle.disabled = reduced.matches;
     if (playing && frame === null) {
       lastTime = null;
@@ -340,49 +290,20 @@ export function initCoverReel() {
       lastTime = null;
     }
   }
-  const takeControl = () => { canAdvance = false; };
-  buttons.forEach((button, index) => button.addEventListener('click', () => {
-    takeControl();
-    paused = true;
-    select(index);
-    reel.classList.add('is-manual');
-    sync();
-  }));
   toggle.addEventListener('click', () => {
-    takeControl();
+    if (elapsed === TOUR_DURATION) elapsed = 0;
     paused = !paused;
-    if (!paused) reel.classList.remove('is-manual');
     sync();
   });
   document.addEventListener('visibilitychange', sync);
-  if (document.body.classList.contains('preloader-active')) {
-    const preloaderObserver = new MutationObserver(() => {
-      if (!document.body.classList.contains('preloader-active')) {
-        preloaderObserver.disconnect();
-        sync();
-      }
-    });
-    preloaderObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  }
-  reel.addEventListener('focusin', event => {
-    if (event.target.matches(':focus-visible')) { paused = true; sync(); }
-  });
   reduced.addEventListener('change', () => {
-    takeControl();
     paused = reduced.matches;
-    if (reduced.matches) select(active);
+    elapsed = 0;
+    renderTour();
     sync();
   });
-  for (const event of ['wheel', 'touchstart', 'pointerdown', 'focusin', 'keydown']) {
-    document.addEventListener(event, takeControl, { passive: true });
-  }
-  window.addEventListener('scroll', () => {
-    if (Math.abs(window.scrollY - initialScroll) > 16) takeControl();
-  }, { passive: true });
   new IntersectionObserver(entries => {
-    const wasVisible = visible;
     visible = entries[0].intersectionRatio >= 0.55;
-    if (visible && !wasVisible && elapsed >= TOUR_DURATION) select(0, true);
     sync();
   }, { threshold: [0, 0.55] }).observe(stage);
   sync();

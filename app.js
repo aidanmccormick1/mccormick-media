@@ -1,5 +1,5 @@
 import { archivePhotos as originalArchivePhotos } from '/data/photo-archive.js';
-import { coverReel, initCoverReel } from '/js/cover-reel.js?v=11';
+import { coverReel, initCoverReel } from '/js/cover-reel.js?v=12';
 
 const preloader = document.querySelector('.site-preloader');
 if (preloader) {
@@ -45,26 +45,40 @@ const escapeHTML = str => String(str).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'
 const photo = (src, alt, cls='', eager=false) => `<img class="${cls}" src="${src}" alt="${escapeHTML(alt)}" loading="${eager?'eager':'lazy'}" decoding="async" ${eager?'fetchpriority="high"':''}>`;
 const outbound = (url,label,cls='') => url?`<a class="${cls}" href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`:`<span class="archive-note">Archive / ${label}</span>`;
 const contour = `<svg class="contour" viewBox="0 0 280 250" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><path d="M-33 201C13 187 2 142 68 135c48-6 76 24 116-7 31-23 8-68 58-93 18-9 37-6 58-16"/><path d="M-37 215C16 205 11 156 70 149c52-5 80 22 124-9 29-21 15-65 58-88 23-12 42-5 58-14"/><path d="M-36 230C24 220 22 167 73 163c55-4 86 17 129-12 35-23 17-60 62-84 21-11 38-6 57-15"/><path d="M-34 245C33 231 33 181 78 177c61-5 84 13 129-16 35-22 25-55 64-77 25-15 43-9 60-17"/><path d="M-37 263C42 242 42 195 84 191c59-5 90 10 133-19 37-24 28-50 66-71 26-14 46-10 62-20"/></svg>`;
-const header = `<header class="header" id="top"><a class="identity" href="/" aria-label="Aidan McCormick home"><img class="identity-logo" src="/img/AM%20LOGO.png" alt=""><span class="identity-type">Aidan McCormick</span></a><nav class="nav" aria-label="Main navigation">${links.map(([n,u])=>`<a href="${u}" ${((page==='home'&&u==='/')||(page==='web'&&u.includes('web-design'))||(page==='about'&&u.includes('history'))||(page==='work'&&u.includes('/work'))||(page==='services'&&u.includes('services')))?'aria-current="page"':''}>${n}</a>`).join('')}<a class="contact-link" href="/pages/contact/">Contact</a></nav><button class="menu-button" type="button" aria-expanded="false" aria-controls="mobile-nav">Menu <span aria-hidden="true">+</span></button></header><nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>${links.map(([n,u])=>`<a href="${u}">${n}</a>`).join('')}<a href="/pages/contact/">Contact</a></nav>`;
+const navLinks = page === 'home' ? links.slice(1) : links;
+const header = `<header class="header" id="top"><a class="identity" href="/" aria-label="Aidan McCormick home"><img class="identity-logo" src="/img/AM%20LOGO.png" alt=""><span class="identity-type">Aidan McCormick</span></a><nav class="nav" aria-label="Main navigation">${navLinks.map(([n,u])=>`<a href="${u}" ${((page==='home'&&u==='/')||(page==='web'&&u.includes('web-design'))||(page==='about'&&u.includes('history'))||(page==='work'&&u.includes('/work'))||(page==='services'&&u.includes('services')))?'aria-current="page"':''}>${n}</a>`).join('')}<a class="contact-link" href="/pages/contact/">Contact</a></nav><button class="menu-button" type="button" aria-expanded="false" aria-controls="mobile-nav">Menu</button></header><nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>${navLinks.map(([n,u])=>`<a href="${u}">${n}</a>`).join('')}<a href="/pages/contact/">Contact</a></nav>`;
 const footer = `<footer class="footer"><div class="footer-brand"><strong>Aidan McCormick</strong><details class="footer-about"><summary>About me<span class="footer-about-mark" aria-hidden="true">+</span></summary><p class="footer-bio">I'm an AI entrepreneur and media creator based in Santa Barbara, California. My work spans artificial intelligence and software development, media production, photography and videography, creative technology, and web design and development. I started in photography and kept finding new ways to make things. Video, web development, and digital tools became part of the same process. I focus on understanding what a project needs and choosing the right way to make it. I work across Santa Barbara and Orange County.</p></details></div><div class="footer-right"><a href="mailto:am@aidanmccormick.com">am@aidanmccormick.com</a><span>Orange County / Santa Barbara</span><span>© ${new Date().getFullYear()} Aidan McCormick</span><a href="/pages/terms/">Terms</a></div></footer>`;
 const contactLine = `<div class="contact-line"><div><p>Something in mind?</p><a href="/pages/contact/">Get in touch</a></div></div>`;
 function filmPlayer(film) {
  const id = new URL(film[1]).searchParams.get('v');
- return `<article class="film-project" data-reveal><div class="film-project-heading"><h3>${film[0]}</h3></div><div class="video-embed" data-video-id="${id}" data-video-title="${escapeHTML(film[0])}"><img class="video-poster" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" decoding="async"><button class="video-play" type="button" data-play-video aria-label="Play ${escapeHTML(film[0])}"><span aria-hidden="true"></span><span>Play</span></button></div></article>`;
+ return `<article class="film-project" data-reveal>${page === 'home' ? '' : `<div class="film-project-heading"><h3>${film[0]}</h3></div>`}<div class="video-embed" data-video-id="${id}" data-video-title="${escapeHTML(film[0])}"><img class="video-poster" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" decoding="async"><button class="video-play" type="button" data-play-video aria-label="Play ${escapeHTML(film[0])}"><span aria-hidden="true"></span><span>Play</span></button></div></article>`;
 }
 function filmCollection() { return films.map(filmPlayer).join(''); }
 function sitePreview(site, index) {return `<article class="site-project is-browsing" data-reveal><div class="site-project-heading"><div><h2>${site[0]}</h2></div>${outbound(site[2],'Open site','row-link')}</div><div class="live-browser"><div class="live-toolbar"><span>${new URL(site[2]).hostname}</span><button type="button" class="browse-toggle" aria-pressed="true">Pause preview</button></div><div class="live-viewport"><iframe src="${site[2]}" title="${site[0]} live website" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><button type="button" class="preview-cover" hidden aria-label="Browse ${site[0]} inside this page"><span>Browse site</span></button></div></div></article>`}
-const sceneIcons = {
- camera:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h4l2-3h4l2 3h4v14H4z"/><circle cx="12" cy="12" r="4"/></svg>',
- web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01M13 6.5h.01"/></svg>'
-};
-function home(){return `<main class="experience">
-<section class="scene immersive-cover" id="overview">${coverReel()}</section>
-<section class="field-stage scene" id="image-studies" aria-label="Featured photography"><div class="field-copy"><h2>Photography</h2><a class="scene-link photo-archive-link" href="/pages/work/#photography">See all photos</a></div><div class="featured-gallery"><div class="featured-rail" tabindex="0" role="region" aria-label="Featured photographs. Swipe or use left and right arrow keys to browse.">${featuredPhotos.map((image,i)=>`<div class="featured-slide" role="group" aria-label="Photograph ${i+1} of ${featuredPhotos.length}"><img src="${image.src}" alt="${escapeHTML(image.alt)}" width="${image.width}" height="${image.height}" loading="lazy" decoding="async"></div>`).join('')}</div><nav class="featured-controls" aria-label="Browse photographs"><button type="button" data-featured-prev aria-label="Previous photograph" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span class="featured-position" aria-live="polite">01 / ${String(featuredPhotos.length).padStart(2,'0')}</span><button type="button" data-featured-next aria-label="Next photograph"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></nav></div></section>
-<section class="film-scene scene embedded-film-scene" id="moving-image"><div class="film-contour" aria-hidden="true">${contour}</div><div class="scene-copy"><h2>Stories<br><i>in motion.</i></h2><a href="/pages/work/#film" class="scene-link">All films</a></div>${filmPlayer(films[0])}</section>
-<section class="web-scene scene" id="digital"><div class="web-scene-intro" data-reveal><h2>Out in<br><i>the world.</i></h2><a class="scene-link" href="/pages/web-design/">All web projects</a></div>${sitePreview(websites[0],0)}</section>
-<section class="closing-scene scene" id="next-project"><h2>What are<br><i>you making?</i></h2><a class="scene-link" href="/pages/contact/">Tell me about it</a></section>
-<nav class="scene-dots" aria-label="Jump to a scene">${[["overview","Overview"],["image-studies","Photography"],["moving-image","Film"],["digital","Web"],["next-project","Contact"]].map(([id,label])=>`<a href="#${id}" aria-label="${label}" title="${label}"${id==='overview'?' aria-current="location"':''}><span></span></a>`).join('')}</nav></main>`}
+function home(){
+ const [name, , url] = websites[0];
+ return `<main class="experience">
+  <section class="scene immersive-cover" id="overview">${coverReel()}</section>
+  <section class="portfolio-section" id="image-studies">
+    <h2><a href="/pages/work/#photography">Photography</a></h2>
+    <a class="photo-grid" href="/pages/work/#photography" aria-label="View all photography">
+      ${featuredPhotos.map(image => photo(image.src, image.alt)).join('')}
+    </a>
+  </section>
+  <section class="portfolio-section" id="moving-image">
+    <h2><a href="/pages/work/#film">Film</a></h2>
+    ${filmPlayer(films[0])}
+  </section>
+  <section class="portfolio-section" id="digital">
+    <h2><a href="/pages/web-design/">Web design</a></h2>
+    <div class="web-sample">
+      <iframe src="${url}" title="${name} website preview" loading="lazy" inert tabindex="-1" aria-hidden="true"></iframe>
+      <a href="${url}" target="_blank" rel="noopener noreferrer">Visit ${name}</a>
+    </div>
+  </section>
+  <section class="portfolio-section" id="next-project"><h2><a href="/pages/contact/">Get in touch</a></h2></section>
+ </main>`;
+}
 function work(){return `<main class="subpage"><section class="page-heading"><h1>Photo &amp; video</h1></section><section class="collection archive-collection" id="photography"><div class="wall-stage"><div class="section-heading"><div><span class="micro">ALPINE / IMAGE STUDIES</span><h2>Photo wall</h2></div></div><div class="wall-base"><div class="wall-landscape" aria-hidden="true">${contour}</div><div class="photo-rail photo-wall" id="photo-rail" role="region" aria-label="Photo wall. Scroll down to explore, or use the section buttons and arrow keys. Select a photo to enlarge it." tabindex="0">${Array.from({length:Math.ceil(archivePhotos.length/4)},(_,panel)=>`<div class="wall-panel">${archivePhotos.slice(panel*4,panel*4+4).map((image,offset)=>{const i=panel*4+offset;return `<button class="wall-photo" type="button" data-photo="${i}" aria-label="Open photo ${i+1}: ${escapeHTML(image.alt)}"><img src="${image.src}" alt="${escapeHTML(image.alt)}" width="${image.width}" height="${image.height}" loading="lazy" decoding="async"><span class="wall-photo-number">${String(i+1).padStart(2,'0')}</span><span class="wall-photo-open" aria-hidden="true">View</span></button>`;}).join('')}</div>`).join('')}</div></div><div class="wall-bottom"><nav class="wall-dots" aria-label="Photo wall sections">${Array.from({length:Math.ceil(archivePhotos.length/4)},(_,i)=>`<button type="button" data-wall-section="${i}" aria-label="Photos ${i*4+1} to ${Math.min(i*4+4,archivePhotos.length)}" ${i===0?'aria-current="true"':''}><span></span></button>`).join('')}</nav></div></div><dialog class="photo-viewer" aria-label="Enlarged photograph"><div class="viewer-toolbar"><span class="micro">IMAGE STUDIES</span><span id="viewer-position" aria-live="polite"></span><button type="button" id="viewer-close" aria-label="Close photograph">Close</button></div><div class="viewer-stage"><button type="button" id="viewer-prev" aria-label="Previous photograph">Previous</button><img id="viewer-image" alt=""><button type="button" id="viewer-next" aria-label="Next photograph">Next</button></div></dialog></section><section class="collection" id="film"><div class="film-grid">${filmCollection()}</div></section>${contactLine}</main>`}
 function web(){return `<main class="subpage web-page"><section class="page-heading"><h1>Work for the web</h1></section><section class="site-previews" aria-label="Live website projects">${websites.map(sitePreview).join('')}</section>${contactLine}</main>`}
 function about(){return `<main class="subpage"><section class="page-heading"><h1>About me</h1></section><section class="about-layout"><div class="about-photo">${photo('/img/aidan-mccormick.jpg','Aidan McCormick')}</div><div><p>I'm an AI entrepreneur and media creator based in Santa Barbara, California. My work spans artificial intelligence and software development, media production, photography and videography, creative technology, and web design and development. I started in photography and kept finding new ways to make things. Video, web development, and digital tools became part of the same process. I focus on understanding what a project needs and choosing the right way to make it. I work across Santa Barbara and Orange County.</p></div></section>${contactLine}</main>`}
@@ -111,73 +125,11 @@ menu.addEventListener('click',()=>{const expanded=menu.getAttribute('aria-expand
 
 
 document.body.classList.add(`page-${page}`);
-if(page==='home') {
- const header=document.querySelector('.header');
- let revealTimer;
- const revealHomeNav=()=>{
-  if(document.body.classList.contains('home-nav-visible'))return;
-  clearTimeout(revealTimer);
-  document.body.classList.remove('home-nav-pending');
-  document.body.classList.add('home-nav-visible');
-  header.removeAttribute('inert');
-  header.removeAttribute('aria-hidden');
-  window.removeEventListener('scroll',onHomeScroll);
-  document.removeEventListener('keydown',onHomeNavKey);
-  document.removeEventListener('focusin',revealHomeNav);
- };
- const onHomeScroll=()=>{if(window.scrollY>32)revealHomeNav();};
- const onHomeNavKey=event=>{if(event.key==='Tab')revealHomeNav();};
- if(header) {
-  if(window.scrollY>32) document.body.classList.add('home-nav-visible');
-  else {
-   document.body.classList.add('home-nav-pending');
-   header.setAttribute('inert','');
-   header.setAttribute('aria-hidden','true');
-   window.addEventListener('scroll',onHomeScroll,{passive:true});
-   document.addEventListener('keydown',onHomeNavKey);
-   document.addEventListener('focusin',revealHomeNav);
-   revealTimer=setTimeout(revealHomeNav,10000);
-  }
- }
-}
 initCoverReel();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let motionOff = reducedMotion.matches;
 document.body.classList.toggle('motion-off', motionOff);
-reducedMotion.addEventListener('change', event => {motionOff = event.matches; document.body.classList.toggle('motion-off', motionOff); renderMotion();});
-const featuredRail = document.querySelector('.featured-rail');
-if(featuredRail) {
- const stage=featuredRail.closest('.field-stage'), slides=[...featuredRail.children];
- const previous=stage.querySelector('[data-featured-prev]'), next=stage.querySelector('[data-featured-next]'), position=stage.querySelector('.featured-position');
- let selected=0, scrollFrame;
- const setSelection=index=>{
-  selected=Math.max(0,Math.min(slides.length-1,index));
-  previous.disabled=selected===0;
-  next.disabled=selected===slides.length-1;
-  const label=`${String(selected+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
-  if(position.textContent!==label)position.textContent=label;
- };
- const updateSelection=()=>{
-  scrollFrame=null;
-  if(featuredRail.clientWidth)setSelection(Math.round(featuredRail.scrollLeft/featuredRail.clientWidth));
- };
- const showPhoto=index=>{
-  const target=Math.max(0,Math.min(slides.length-1,index));
-  if(target===selected)return;
-  setSelection(target);
-  featuredRail.scrollTo({left:target*featuredRail.clientWidth,behavior:'instant'});
-  if(!motionOff)slides[target].animate([{opacity:.65},{opacity:1}],{duration:240,easing:'ease-out'});
- };
- previous.addEventListener('click',()=>showPhoto(selected-1));
- next.addEventListener('click',()=>showPhoto(selected+1));
- featuredRail.addEventListener('keydown',event=>{
-  if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
-  event.preventDefault();showPhoto(event.key==='Home'?0:event.key==='End'?slides.length-1:selected+(event.key==='ArrowRight'?1:-1));
- });
- featuredRail.addEventListener('scroll',()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(updateSelection);},{passive:true});
- window.addEventListener('resize',()=>featuredRail.scrollTo({left:selected*featuredRail.clientWidth,behavior:'instant'}));
- setSelection(0);
-}
+reducedMotion.addEventListener('change', event => {motionOff = event.matches; document.body.classList.toggle('motion-off', motionOff);});
 const revealTargets = document.querySelectorAll('[data-reveal], .page-heading, .gallery-figure, .list-row, .about-layout, .contact-layout, .contact-line');
 const revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {if (entry.isIntersecting) {if (!motionOff) entry.target.animate([{opacity:.85, transform:'translateY(14px)'},{opacity:1, transform:'translateY(0)'}], {duration:500,easing:'cubic-bezier(.2,.7,.2,1)'}); revealObserver.unobserve(entry.target);}}), {threshold:.12});
 revealTargets.forEach(element => revealObserver.observe(element));
@@ -190,16 +142,6 @@ previewCards.forEach(card => {
  cover.addEventListener('click', () => {setActive(true); frame.focus();});
  card.addEventListener('keydown', event => {if(event.key === 'Escape') {setActive(false); toggle.focus();}});
 });
-const animatedScenes = [...document.querySelectorAll('.film-scene')];
-let motionFrame = null;
-const renderMotion = () => {
- motionFrame = null;
- animatedScenes.forEach(scene => {const box = scene.getBoundingClientRect(); const image = scene.querySelector('.opening-image, .scene-media'); if (!image) return; if (motionOff || box.bottom < 0 || box.top > innerHeight) {if (motionOff) image.style.transform = ''; return;} const progress = Math.max(-1,Math.min(1,box.top/innerHeight)); image.style.transform = `translate3d(0,${progress * -65}px,0) scale(${1.12 + Math.abs(progress)*.06})`;});
-};
-window.addEventListener('scroll', () => {if(!motionFrame) motionFrame = requestAnimationFrame(renderMotion);}, {passive:true});
-window.addEventListener('resize', renderMotion); renderMotion();
-document.addEventListener('keydown', event => {if(event.key === 'Escape' && !mobile.hidden) {mobile.hidden = true; menu.setAttribute('aria-expanded','false');menu.textContent='Menu';menu.focus();}});
-
  document.querySelectorAll('[data-play-video]').forEach(button=>button.addEventListener('click',()=>{
   const frame=button.closest('.video-embed'), id=frame.dataset.videoId, title=frame.dataset.videoTitle;
   const iframe=document.createElement('iframe');
@@ -296,26 +238,6 @@ if (photoRail) {
  reducedMotion.addEventListener('change',scheduleWall);
  photoRail.addEventListener('focusin',event=>{if(event.target.matches('.wall-photo'))go(Math.floor(Number(event.target.dataset.photo)/4));});
  syncWall();updateWall();
-}
-
-const sceneDots = [...document.querySelectorAll('.scene-dots a')];
-if (sceneDots.length) {
- const scenes = sceneDots.map(dot => document.getElementById(dot.hash.slice(1)));
- let sceneFrame;
- function updateCurrentScene() {
-  sceneFrame = undefined;
-  const activeScene = scenes.findLast(scene => scene.getBoundingClientRect().top <= innerHeight / 4) ?? scenes[0];
-  sceneDots.forEach(dot => {
-   if (dot.hash === `#${activeScene.id}`) dot.setAttribute('aria-current', 'location');
-   else dot.removeAttribute('aria-current');
-  });
- }
- function scheduleSceneUpdate() {
-  sceneFrame ??= requestAnimationFrame(updateCurrentScene);
- }
- window.addEventListener('scroll', scheduleSceneUpdate, {passive:true});
- window.addEventListener('resize', scheduleSceneUpdate);
- updateCurrentScene();
 }
 
 const inquiryForm = document.getElementById('contact-form');
