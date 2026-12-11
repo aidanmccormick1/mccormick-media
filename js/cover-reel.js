@@ -162,7 +162,12 @@ function aiWorld() {
 
 export function coverReel() {
   return `<div class="cover-reel" aria-label="Creative work in motion">
-    <h1 class="cover-accessible-heading">Full-stack creative. AI-driven systems. Film, photo, web.</h1>
+    <div class="cover-intro">
+      <p class="cover-kicker">SANTA BARBARA, CALIFORNIA</p>
+      <h1 class="cover-title"><span>Aidan</span><span>McCormick</span></h1>
+      <p class="cover-summary">AI, media &amp; creative technology.</p>
+      <a class="cover-work-link" href="#image-studies">Explore the work <span aria-hidden="true">↘</span></a>
+    </div>
     <div class="cover-stage" aria-hidden="true">
       <div class="cover-shot tour-shot is-active"><div class="tour-world tour-ground-world"><div class="reel-ground"></div></div><div class="tour-world tour-object-world">${route()}<div class="tour-zone">${captureWorld()}</div><div class="tour-zone tour-zone-edit">${editingWorld()}</div><div class="tour-zone tour-zone-code">${digitalWorld()}</div><div class="tour-zone tour-zone-ai">${aiWorld()}</div></div></div>
     </div>

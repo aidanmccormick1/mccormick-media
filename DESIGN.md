@@ -17,9 +17,10 @@ image-led composition, understated navigation, and cinematic movement.
   slightly squared buttons. Work imagery carries the visual weight.
 
 ## Page plan
-1. Home: split introduction and dimensional viewfinder; selected photography
-   immediately follows; retain the full services, video, web-design,
-   contact, and footer content.
+1. Home: lead with a large, bold Aidan McCormick name over a light neutral
+   viewfinder scene, with #FFD100 carrying the route and primary actions. Keep
+   the photography, film, web, contact, and footer sections in the existing
+   rounded, snapping sequence.
 2. Work: large light editorial title, accessible video/photo tabs, all existing
    projects, thumbnails, and photographs.
 3. History: spacious portrait/story composition with the complete founder story
@@ -102,7 +103,9 @@ available image resolution with fallbacks shared by the homepage and Work page.
 If the thumbnail host fails, keep a readable invitation to watch the linked video.
 
 The cover introduces digital creation and automation: websites, content, and
-everyday business workflows, with Aidan as the direct point of contact.
+everyday business workflows, with Aidan as the direct point of contact. Its
+display uses oversized black and yellow typography on a warm white field; the
+AM logo supplies the only blue accent.
 
 ## Photo wall scroll passage
 The Work page briefly fills the viewport with the existing dark Alpine dot grid.
