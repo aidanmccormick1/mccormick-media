@@ -103,7 +103,7 @@ function codeScreen() {
   const lines = [
     '<b>const</b> cam = <i>\'a7S III / S-Log3\'</i>;',
     '<b>const</b> cut = { fps: <em>24</em>, grade: <i>\'Rec.709\'</i> };',
-    '<b>const</b> route = <i>\'#78caff\'</i>; <span class="code-comment">// follow the blue</span>',
+    '<b>const</b> route = <i>\'#FFD100\'</i>; <span class="code-comment">// follow the yellow</span>',
     '<b>const</b> stack = [<i>\'film\', \'photo\', \'web\'</i>];',
     '<b>const</b> bots = [<i>\'research\', \'build\', \'automate\'</i>];',
     '<b>const</b> frameBudget = <em>1000 / 60</em>; <span class="code-comment">// no jank</span>',

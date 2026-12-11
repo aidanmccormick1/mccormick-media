@@ -1,15 +1,16 @@
-# McCormick Media — light studio redesign
+# Aidan McCormick — personal portfolio
 
 ## Goal
 Keep the existing photography, video projects, services, business facts, history,
-contact information, website showcases, social links, and form destination. Take
-inspiration from https://rivian.com/ in the spacious composition, emphasis on
-photography, understated navigation, and cinematic movement. Retain McCormick
-Media's identity and blue accent.
+contact information, website showcases, social links, and form destination. The
+site represents Aidan McCormick's personal portfolio. Keep the spacious,
+image-led composition, understated navigation, and cinematic movement.
 
 ## Visual system
-- Warm ivory #f5f3ed, paper white, charcoal #20231f, secondary text #62665d.
-- Existing blue, deepened for readable text; use it for interaction and focus.
+- Black, white, and #FFD100 form the main palette. Keep the blue from the AM logo
+  as a small supporting accent for details and focus states.
+- Use strong contrast, restrained yellow highlights, and neutral grays for rules
+  and supporting text.
 - The original Bebas Neue display type and Inter body text support
   long project descriptions and forms. Use sentence case and readable spacing.
 - Generous editorial spacing, fine rules, square photographic frames, and
@@ -71,14 +72,14 @@ Direct live-site links are always available for third-party embed restrictions.
 Typography restores the original Bebas Neue headings and Inter body text.
 
 ## Cover sequence
-The opening is a twenty-two-second continuous orthographic 3D tour. One blue route
+The opening is a twenty-two-second continuous orthographic 3D tour. One yellow route
 visits a physical camera rig with a layered cylindrical lens, a four-track editing
 desk with a synchronized playhead and changing program monitor, a code editor with
 highlighted lines and responsive website previews, and a connected hub of three
 animated AI agents. The camera follows the same rounded path as the marker and
 adjusts its framing above each station. FULL-STACK CREATIVE and AI-DRIVEN SYSTEMS
 are physical raised letter sculptures in the scene, not screen-fixed overlays;
-the camera pulls back on phones to frame the lettering. The blue route feeds
+the camera pulls back on phones to frame the lettering. The yellow route feeds
 directly into the editing playhead through a raised connector. The same phrases
 appear in the program monitor's title clips and in the rendered website preview.
 The illustrative studio.js code includes camera, grading, frame-budget, and agent

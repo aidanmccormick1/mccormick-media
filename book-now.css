@@ -72,7 +72,7 @@
   font-weight: 700;
   line-height: 150%;
   text-decoration: none;
-  background-color: rgb(0, 77, 220);
+  background-color: #FFD100;
 }
 .book-now-register:hover {
   background-color: var(--dl-color-primary-300);
@@ -241,7 +241,7 @@
   animation-name: fadeIn;
   padding-bottom: var(--dl-space-space-halfunit);
   animation-delay: 0s;
-  background-color: #004DDC;
+  background-color: #FFD100;
   animation-duration: 8s;
   animation-direction: normal;
   animation-iteration-count: 1;
@@ -358,3 +358,7 @@
     align-self: center;
   }
 }
+
+
+.book-now-register { color: #090909; background-color: #FFD100; }
+.book-now-register:hover { color: #090909; background-color: #e0b800; }

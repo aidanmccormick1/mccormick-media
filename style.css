@@ -13,10 +13,10 @@
   --dl-size-size-xlarge: 192px;
   --dl-size-size-xsmall: 16px;
   --dl-space-space-unit: 16px;
-  --dl-color-primary-100: #003EB3;
-  --dl-color-primary-300: #0074F0;
-  --dl-color-primary-500: #14A9FF;
-  --dl-color-primary-700: #85DCFF;
+  --dl-color-primary-100: #929bb5;
+  --dl-color-primary-300: #d5ae00;
+  --dl-color-primary-500: #FFD100;
+  --dl-color-primary-700: #ffe77a;
   --dl-color-success-300: #199033;
   --dl-color-success-500: #32A94C;
   --dl-color-success-700: #4CC366;
@@ -35,7 +35,7 @@
   --dl-space-space-oneandhalfunits: 24px;
 }
 .button {
-  color: #004ddc;
+  color: #FFD100;
   display: inline-block;
   padding: 0.1rem 1rem;
   border-color: var(--dl-color-gray-black);
@@ -86,10 +86,10 @@
   border-radius: 24px;
   padding-right: var(--dl-space-space-oneandhalfunits);
   padding-bottom: var(--dl-space-space-halfunit);
-  background-color: #D1510A;
+  background-color: #FFD100;
 }
 .buttonFilled:hover {
-  background-color: #923A06;
+  background-color: #d5ae00;
 }
 .buttonFilledSecondary {
   color: #FBFAF9;
@@ -101,10 +101,10 @@
   border-radius: 24px;
   padding-right: var(--dl-space-space-oneandhalfunits);
   padding-bottom: var(--dl-space-space-halfunit);
-  background-color: #D1510A;
+  background-color: #FFD100;
 }
 .buttonFilledSecondary:hover {
-  background-color: #923A06;
+  background-color: #d5ae00;
 }
 .buttonOutline {
   color: #150A02;
@@ -119,8 +119,8 @@
   padding-bottom: var(--dl-space-space-halfunit);
 }
 .buttonOutline:hover {
-  color: #923A06;
-  border-color: #923A06;
+  color: #d5ae00;
+  border-color: #d5ae00;
 }
 .buttonFlat {
   color: #FBFAF9;
@@ -132,7 +132,7 @@
   padding-bottom: var(--dl-space-space-halfunit);
 }
 .buttonFlat:hover {
-  color: #D1510A;
+  color: #FFD100;
 }
 .featuresContainer {
   flex: 0 0 auto;
@@ -350,3 +350,12 @@
   font-weight: 600;
   line-height: 150%;
 }
+
+
+/* Personal portfolio colors for the standalone booking page. */
+.buttonFilled,
+.buttonFilledSecondary,
+.book-now-register { background-color: #FFD100; border-color: #FFD100; color: #090909; }
+.buttonFilled:hover,
+.buttonFilledSecondary:hover,
+.book-now-register:hover { background-color: #e0b800; color: #090909; }
