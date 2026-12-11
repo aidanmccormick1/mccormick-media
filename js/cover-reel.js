@@ -1,12 +1,92 @@
-const TOUR_DURATION = 20000;
+const INTRO_MS = 4200;
+const EXIT_MS = 1800;
+const TRAVEL_MS = 20000;
+const TOUR_DURATION = INTRO_MS + TRAVEL_MS + EXIT_MS;
 const TOUR_WIDTH = 4800;
 const TOUR_HEIGHT = 880;
 const stops = [
-  { x: 620, y: 290, tilt: 49, yaw: -22 },
-  { x: 1800, y: 400, tilt: 40, yaw: -10 },
-  { x: 3000, y: 320, tilt: 45, yaw: -16 },
-  { x: 4200, y: 285, tilt: 51, yaw: -23 }
+  { x: 605, y: 295, tilt: 55, yaw: -23, zoom: 1.08 },
+  { x: 1800, y: 405, tilt: 31, yaw: -8, zoom: .96 },
+  { x: 2990, y: 330, tilt: 38, yaw: -16, zoom: 1 },
+  { x: 4200, y: 275, tilt: 53, yaw: -20, zoom: 1.04 }
 ];
+
+const glyphs = {
+  A: ['0 10 2 0 6 0 8 10 5.2 10 4.9 8 3.1 8 2.8 10','3.4 6 4.6 6 4 2.4'],
+  I: ['0 0 2.8 0 2.8 10 0 10'],
+  D: ['0 0 5.4 0 7.4 2 7.4 8 5.4 10 0 10','2.7 2.3 4 2.3 4.7 3 4.7 7 4 7.7 2.7 7.7'],
+  N: ['0 0 2.7 0 5 5.1 5 0 7.6 0 7.6 10 5 10 2.6 5 2.6 10 0 10'],
+  M: ['0 0 3.2 0 4.7 4.6 6.2 0 9.4 0 9.4 10 6.8 10 6.8 4.8 5.4 9 4 9 2.6 4.8 2.6 10 0 10'],
+  C: ['0 1.7 1.7 0 5.8 0 7.5 1.7 7.5 4 4.8 4 4.8 2.8 4.3 2.3 3.2 2.3 2.7 2.8 2.7 7.2 3.2 7.7 4.3 7.7 4.8 7.2 4.8 6 7.5 6 7.5 8.3 5.8 10 1.7 10 0 8.3'],
+  O: ['0 1.7 1.7 0 6.1 0 7.8 1.7 7.8 8.3 6.1 10 1.7 10 0 8.3','2.6 2.9 3.2 2.3 4.6 2.3 5.2 2.9 5.2 7.1 4.6 7.7 3.2 7.7 2.6 7.1'],
+  R: ['0 0 6 0 7.5 1.5 7.5 5.2 6 6.5 7.9 10 4.9 10 3.3 6.8 2.7 6.8 2.7 10 0 10','2.7 2.2 4.3 2.2 4.8 2.7 4.8 4.1 4.3 4.6 2.7 4.6'],
+  K: ['0 0 2.7 0 2.7 3.9 5 0 8 0 5.1 4.7 8.2 10 5.1 10 3.3 6.7 2.7 7.6 2.7 10 0 10']
+};
+
+function titleMesh() {
+  const letters = [];
+  let portal, width;
+  for (const [word, y] of [['AIDAN', 0], ['MCCORMICK', 11]]) {
+    let x = 0;
+    for (const character of word) {
+      const rings = glyphs[character].map(outline => {
+        const values = outline.split(' ').map(Number);
+        return Array.from({length: values.length / 2}, (_, i) => [x + values[2*i], y + values[2*i+1]]);
+      });
+      if (character === 'O') portal = [x + 3.9, y + 5];
+      letters.push(rings);
+      width = Math.max(...rings[0].map(point => point[0]));
+      x = width + .75;
+    }
+  }
+  return { letters, width, portal };
+}
+const title = titleMesh();
+
+function drawTitle(ctx, w, h, flight, drift) {
+  ctx.clearRect(0, 0, w, h);
+  const size = Math.min(w * .84 / title.width, h * .60 / 21);
+  const [px, py] = title.portal;
+  const align = 1 - (1 - flight) ** 5;
+  const stretch = Math.min(2.15, Math.max(1, h / w * 1.5));
+  const cx = title.width * .465 + (px - title.width * .465) * align;
+  const cy = 10.5 + (py - 10.5) * align;
+  const distance = 100 * Math.pow(.003, flight);
+  const yaw = (.17 - .14 * drift) * (1 - align);
+  const pitch = (.16 + .06 * drift) * (1 - align);
+  function project([x, y], z) {
+    const dx = x - cx, dy = (y - cy) * stretch;
+    z *= 1 - flight ** 5;
+    const scale = size * 100 / (distance + dx * Math.sin(yaw) + dy * Math.sin(pitch) + z);
+    return [w/2 + (dx * Math.cos(yaw) + z * Math.sin(yaw)) * scale,
+      h/2 + (dy * Math.cos(pitch) + z * Math.sin(pitch)) * scale];
+  }
+  function fill(paths, color) {
+    ctx.beginPath();
+    for (const points of paths) {
+      ctx.moveTo(...points[0]);
+      for (let i = 1; i < points.length; i++) ctx.lineTo(...points[i]);
+      ctx.closePath();
+    }
+    ctx.fillStyle = color;
+    ctx.fill('evenodd');
+  }
+  const faces = [];
+  for (const rings of title.letters) {
+    const front = rings.map(ring => ring.map(p => project(p, 0)));
+    const back = rings.map(ring => ring.map(p => project(p, 2.8)));
+    for (let r = 0; r < rings.length; r++) {
+      rings[r].forEach(([x, y], i) => {
+        const j = (i + 1) % rings[r].length;
+        const [u, v] = rings[r][j];
+        const color = Math.abs(u - x) > Math.abs(v - y) ? '#ffcf00' : u === x ? '#bd8700' : '#edae00';
+        fill([[front[r][i], front[r][j], back[r][j], back[r][i]]], color);
+      });
+    }
+    faces.push(front);
+  }
+  for (const face of faces) fill(face, '#101011');
+}
 
 function solid(x, y, w, d, h, material = 'slate', base = 0, motion = '', content = '', front = '') {
   return `<div class="reel-solid ${material} ${motion}" style="--x:${x}px;--y:${y}px;--w:${w}px;--d:${d}px;--h:${h}px;--base:${base}px"><div class="solid-top">${content}</div><span class="solid-front">${front}</span><span class="solid-back"></span><span class="solid-left"></span><span class="solid-right"></span></div>`;
@@ -38,7 +118,6 @@ function captureWorld() {
     solid(390, 185, 42, 42, 8, 'silver', 228, '', '<div class="camera-dial"></div>'),
     solid(752, 185, 306, 235, 15, 'foundation'), solid(813, 215, 177, 130, 34, 'slate', 15),
     solid(749, 184, 310, 213, 15, 'display-device', 49, '', viewfinder()),
-    solid(120, 130, 120, 107, 48, 'tower'), solid(1030, 70, 105, 90, 62, 'tower'),
   ];
   const lensRings = Array.from({length: 24}, (_, i) => {
     const diameter = i < 4 ? 150 : i < 14 ? 136 : 156;
@@ -83,8 +162,7 @@ function editingWorld() {
     clip(404, 406, 482, 'clip-audio', audioClip('Dialogue / take 02', 4)),
     clip(5, 805, 560, 'clip-music', audioClip('Music bed', 7)),
     '<div class="timeline-playhead"><div class="timeline-playhead-motion"><span>PLAYHEAD</span><i></i></div></div>',
-    '<div class="timeline-route-bridge"><svg class="timeline-bridge-ground" viewBox="0 0 1200 880"><path/></svg><div class="timeline-bridge-riser"></div><svg class="timeline-bridge-surface" viewBox="0 0 1200 880"><path/></svg></div>',
-    solid(22, 100, 120, 92, 27, 'slate'), solid(1020, 85, 128, 100, 46, 'tower'));
+    '<div class="timeline-route-bridge"><svg class="timeline-bridge-ground" viewBox="0 0 1200 880"><path/></svg><div class="timeline-bridge-riser"></div><svg class="timeline-bridge-surface" viewBox="0 0 1200 880"><path/></svg></div>');
   return parts.join('');
 }
 
@@ -113,7 +191,6 @@ function digitalWorld() {
     solid(760, 155, 340, 251, 11, 'foundation'), solid(747, 142, 362, 240, 24, 'display-device', 11, '', webScreen()),
     solid(927, 391, 136, 118, 12, 'foundation'),
     solid(939, 376, 114, 140, 20, 'display-device', 12, '', webScreen(true)),
-    solid(90, 735, 130, 85, 30, 'slate'), solid(680, 730, 95, 100, 52, 'tower'), solid(1010, 60, 100, 75, 29, 'silver'),
     '<svg class="device-link" viewBox="0 0 1200 880" aria-hidden="true"><path d="M727 280 H747 M921 382 V440 H939"/><path class="device-link-pulse" pathLength="100" d="M727 280 H747 M921 382 V440 H939"/></svg>'
   ];
   parts.push(solid(207, 449, 310, 65, 8, 'camera-body', 0, '', `<div class="tour-keyboard">${Array.from({length:44}, () => '<i></i>').join('')}</div>`));
@@ -142,7 +219,6 @@ function aiWorld() {
     solid(469, 105, 262, 166, 24, 'slate', 14), solid(489, 120, 222, 135, 26, 'silver', 38),
     solid(514, 134, 172, 105, 12, 'display-device', 64, '', '<div class="tour-chip"><span>AI</span><i></i></div>'),
     robot(231, 327, 0, 'RESEARCH'), robot(521, 327, 1, 'BUILD'), robot(811, 327, 2, 'AUTOMATE'),
-    solid(72, 170, 92, 103, 70, 'tower'), solid(1043, 160, 115, 125, 68, 'tower'),
   ];
   for (let i = 0; i < 7; i++) {
     parts.push(solid(487 + i * 32, 98, 12, 21, 5, 'accent', 38), solid(487 + i * 32, 256, 12, 21, 5, 'accent', 38));
@@ -154,10 +230,8 @@ function aiWorld() {
 
 export function coverReel() {
   return `<div class="cover-reel" aria-label="Creative work in motion">
-    <div class="cover-intro">
-      <h1 class="cover-title"><span>Aidan</span><span>McCormick</span></h1>
-      <p class="cover-summary">Photography, film, web design &amp; AI</p>
-    </div>
+    <h1 class="cover-title">Aidan McCormick</h1>
+    <canvas class="name-flight" aria-hidden="true"></canvas>
     <div class="cover-stage" aria-hidden="true">
       <div class="cover-shot tour-shot is-active"><div class="tour-world tour-ground-world"><div class="reel-ground"></div></div><div class="tour-world tour-object-world">${route()}<div class="tour-zone">${captureWorld()}</div><div class="tour-zone tour-zone-edit">${editingWorld()}</div><div class="tour-zone tour-zone-code">${digitalWorld()}</div><div class="tour-zone tour-zone-ai">${aiWorld()}</div></div></div>
     </div>
@@ -169,6 +243,12 @@ export function initCoverReel() {
   const reel = document.querySelector('.cover-reel');
   if (!reel) return;
   const stage = reel.querySelector('.cover-stage');
+  const canvas = reel.querySelector('.name-flight');
+  const context = canvas.getContext('2d');
+  if (!context) {
+    reel.classList.add('static-title');
+    return;
+  }
   const toggle = reel.querySelector('.cover-play-toggle');
   const worlds = [...reel.querySelectorAll('.tour-world')];
   const zones = [...reel.querySelectorAll('.tour-zone')];
@@ -191,7 +271,7 @@ export function initCoverReel() {
   const length = path.getTotalLength();
   let elapsed = 0, lastTime = null, frame = null;
   let visible = false, paused = reduced.matches;
-  let baseScale = 1;
+  let baseScale = 1, width = 0, height = 0;
   let previousCut = -1, previousLine = -1, previousBot = -2;
 
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -199,20 +279,39 @@ export function initCoverReel() {
   const pointAt = distance => path.getPointAtLength(clamp(distance, 0, length));
 
   function renderTour() {
-    const position = elapsed / TOUR_DURATION * stops.length;
+    const t = clamp((elapsed - INTRO_MS) / TRAVEL_MS, 0, 1);
+    const intro = elapsed < INTRO_MS;
+    const exit = elapsed >= TOUR_DURATION - EXIT_MS;
+    const flight = intro ? smooth((elapsed - 2550) / 1650) : smooth((TOUR_DURATION - elapsed) / EXIT_MS);
+    canvas.hidden = !(intro || exit);
+    if (!canvas.hidden) drawTitle(context, width, height, flight, intro ? elapsed / INTRO_MS : 0);
+    const visibility = smooth((flight - .52) / .32);
+    stage.style.opacity = visibility;
+    if (!visibility) return;
+    const position = t * stops.length;
     const index = Math.min(Math.floor(position), stops.length - 1);
     const phase = position - index;
     const start = stops[index], end = stops[index + 1] || start;
-    const travel = start === end ? 0 : smooth((phase - .55) / .45);
+    const travel = start === end ? 0 : smooth((phase - .63) / .37);
     const blend = key => start[key] + (end[key] - start[key]) * travel;
-    const x = blend('x'), y = blend('y');
-    const tilt = blend('tilt'), yaw = blend('yaw');
-    const scale = baseScale * (1 - .09 * Math.sin(Math.PI * travel));
-    const distance = 310 + (length - 760) * elapsed / TOUR_DURATION;
+    const orbit = Math.sin(position * Math.PI * 2);
+    const x = blend('x') + orbit * 23, y = blend('y') - orbit * 9;
+    const tilt = blend('tilt') + orbit * 5;
+    const yaw = blend('yaw') + orbit * 10;
+    const rush = Math.sin(Math.PI * travel);
+    const scale = baseScale * blend('zoom') * (1 + .38 * rush + .16 * (1 - flight));
+    const distance = 310 + (length - 760) * t;
     const point = pointAt(distance);
-    const transform = `scale(${scale.toFixed(4)}) rotateX(${tilt.toFixed(2)}deg) rotateZ(${yaw.toFixed(2)}deg) translate3d(${-x.toFixed(2)}px,${-y.toFixed(2)}px,0)`;
+    const transform = `perspective(${Math.round(1850 * baseScale)}px) scale3d(${scale},${scale},${scale}) rotateX(${tilt.toFixed(2)}deg) rotateZ(${yaw.toFixed(2)}deg) translate3d(${-x.toFixed(2)}px,${-y.toFixed(2)}px,0)`;
     worlds.forEach(world => { world.style.transform = transform; });
-    zones.forEach((zone, i) => zone.classList.toggle('is-distant', x < i * 1200 - 1450 || x > (i + 1) * 1200 + 1450));
+    zones.forEach((zone, i) => {
+      const amount = i === index ? 1 - travel : i === index + 1 ? travel : 0;
+      zone.classList.toggle('is-distant', amount === 0);
+      if (amount > 0) {
+        const lift = smooth(amount / .36);
+        zone.style.transform = `translate3d(${i * 1200}px,0,${(lift - 1) * 140}px) scale3d(${lift},${lift},${lift})`;
+      }
+    });
     marker.style.transform = `translate3d(${point.x.toFixed(2)}px,${point.y.toFixed(2)}px,4px) translate(-50%,-50%)`;
     signals.forEach(signal => { signal.style.strokeDashoffset = String(55 - distance / length * 1000); });
 
@@ -229,9 +328,9 @@ export function initCoverReel() {
     const filmFrames = Math.min(288, Math.floor(editProgress * 288));
     const code = `00:${String(Math.floor(filmFrames / 24)).padStart(2, '0')}:${String(filmFrames % 24).padStart(2, '0')}`;
     if (timecode.textContent !== code) timecode.textContent = code;
-    const title = editProgress < .23 ? 'FULL-STACK CREATIVE.' : editProgress >= .775 ? 'AI-DRIVEN SYSTEMS.' : '';
-    if (programTitle.textContent !== title) programTitle.textContent = title;
-    programTitle.classList.toggle('is-visible', !!title);
+    const caption = editProgress < .23 ? 'FULL-STACK CREATIVE.' : editProgress >= .775 ? 'AI-DRIVEN SYSTEMS.' : '';
+    if (programTitle.textContent !== caption) programTitle.textContent = caption;
+    programTitle.classList.toggle('is-visible', !!caption);
     const cut = editProgress * 812 >= 634 ? 3 : editProgress * 812 >= 427 ? 2 : editProgress * 812 >= 203 ? 1 : 0;
     if (cut !== previousCut) {
       previousCut = cut;
@@ -253,7 +352,13 @@ export function initCoverReel() {
 
   function sizeWorld() {
     const { clientWidth: w, clientHeight: h } = stage;
-    baseScale = Math.min(w / 1190, h / 740);
+    width = w;
+    height = h;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * ratio);
+    canvas.height = Math.round(h * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    baseScale = Math.max(.01, Math.min(w / (w < h ? 1020 : 1240), h / 900));
     renderTour();
   }
   sizeWorld();

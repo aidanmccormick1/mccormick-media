@@ -1,5 +1,5 @@
 import { archivePhotos as originalArchivePhotos } from '/data/photo-archive.js';
-import { coverReel, initCoverReel } from '/js/cover-reel.js?v=12';
+import { coverReel, initCoverReel } from '/js/cover-reel.js?v=13';
 
 const preloader = document.querySelector('.site-preloader');
 if (preloader) {
@@ -34,6 +34,7 @@ const films = [
   ['PTSA Short Film', 'https://www.youtube.com/watch?v=UeoR4JYEkCY']
 ];
 const websites = [
+  ['TeacherOS', 'Software design', 'https://teacheros-app.pages.dev/'],
   ['Alessandro', 'Local service website', 'https://aidanmccormick1.github.io/alessandro-truck-site/'],
   ['American Beach Volleyball Club', 'Club website', 'https://americanbeachvolleyballclub.com/'],
   ['ABVC Learn', 'Learning platform', 'https://learn.americanbeachvolleyballclub.com/']
@@ -54,7 +55,21 @@ function filmPlayer(film) {
  return `<article class="film-project" data-reveal>${page === 'home' ? '' : `<div class="film-project-heading"><h3>${film[0]}</h3></div>`}<div class="video-embed" data-video-id="${id}" data-video-title="${escapeHTML(film[0])}"><img class="video-poster" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" decoding="async"><button class="video-play" type="button" data-play-video aria-label="Play ${escapeHTML(film[0])}"><span aria-hidden="true"></span><span>Play</span></button></div></article>`;
 }
 function filmCollection() { return films.map(filmPlayer).join(''); }
-function sitePreview(site, index) {return `<article class="site-project is-browsing" data-reveal><div class="site-project-heading"><div><h2>${site[0]}</h2></div>${outbound(site[2],'Open site','row-link')}</div><div class="live-browser"><div class="live-toolbar"><span>${new URL(site[2]).hostname}</span><button type="button" class="browse-toggle" aria-pressed="true">Pause preview</button></div><div class="live-viewport"><iframe src="${site[2]}" title="${site[0]} live website" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><button type="button" class="preview-cover" hidden aria-label="Browse ${site[0]} inside this page"><span>Browse site</span></button></div></div></article>`}
+function sitePreview([name, type, url]) {
+ return `<article class="site-project is-browsing" data-reveal>
+  <div class="site-project-heading">
+    <div><h2>${name}</h2><span>${type}</span></div>
+    ${outbound(url,'Open site','row-link')}
+  </div>
+  <div class="live-browser">
+    <div class="live-toolbar"><span>${new URL(url).hostname}</span><button type="button" class="browse-toggle" aria-pressed="true">Pause preview</button></div>
+    <div class="live-viewport">
+      <iframe src="${url}" title="${name} live preview" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <button type="button" class="preview-cover" hidden aria-label="Browse ${name} inside this page"><span>Browse site</span></button>
+    </div>
+  </div>
+ </article>`;
+}
 function home(){
  const [name, , url] = websites[0];
  return `<main class="experience">
@@ -70,7 +85,7 @@ function home(){
     ${filmPlayer(films[0])}
   </section>
   <section class="portfolio-section" id="digital">
-    <h2><a href="/pages/web-design/">Web design</a></h2>
+    <h2><a href="/pages/web-design/">Web &amp; software design</a></h2>
     <div class="web-sample">
       <iframe src="${url}" title="${name} website preview" loading="lazy" inert tabindex="-1" aria-hidden="true"></iframe>
       <a href="${url}" target="_blank" rel="noopener noreferrer">Visit ${name}</a>
@@ -80,7 +95,7 @@ function home(){
  </main>`;
 }
 function work(){return `<main class="subpage"><section class="page-heading"><h1>Photo &amp; video</h1></section><section class="collection archive-collection" id="photography"><div class="wall-stage"><div class="section-heading"><div><span class="micro">ALPINE / IMAGE STUDIES</span><h2>Photo wall</h2></div></div><div class="wall-base"><div class="wall-landscape" aria-hidden="true">${contour}</div><div class="photo-rail photo-wall" id="photo-rail" role="region" aria-label="Photo wall. Scroll down to explore, or use the section buttons and arrow keys. Select a photo to enlarge it." tabindex="0">${Array.from({length:Math.ceil(archivePhotos.length/4)},(_,panel)=>`<div class="wall-panel">${archivePhotos.slice(panel*4,panel*4+4).map((image,offset)=>{const i=panel*4+offset;return `<button class="wall-photo" type="button" data-photo="${i}" aria-label="Open photo ${i+1}: ${escapeHTML(image.alt)}"><img src="${image.src}" alt="${escapeHTML(image.alt)}" width="${image.width}" height="${image.height}" loading="lazy" decoding="async"><span class="wall-photo-number">${String(i+1).padStart(2,'0')}</span><span class="wall-photo-open" aria-hidden="true">View</span></button>`;}).join('')}</div>`).join('')}</div></div><div class="wall-bottom"><nav class="wall-dots" aria-label="Photo wall sections">${Array.from({length:Math.ceil(archivePhotos.length/4)},(_,i)=>`<button type="button" data-wall-section="${i}" aria-label="Photos ${i*4+1} to ${Math.min(i*4+4,archivePhotos.length)}" ${i===0?'aria-current="true"':''}><span></span></button>`).join('')}</nav></div></div><dialog class="photo-viewer" aria-label="Enlarged photograph"><div class="viewer-toolbar"><span class="micro">IMAGE STUDIES</span><span id="viewer-position" aria-live="polite"></span><button type="button" id="viewer-close" aria-label="Close photograph">Close</button></div><div class="viewer-stage"><button type="button" id="viewer-prev" aria-label="Previous photograph">Previous</button><img id="viewer-image" alt=""><button type="button" id="viewer-next" aria-label="Next photograph">Next</button></div></dialog></section><section class="collection" id="film"><div class="film-grid">${filmCollection()}</div></section>${contactLine}</main>`}
-function web(){return `<main class="subpage web-page"><section class="page-heading"><h1>Work for the web</h1></section><section class="site-previews" aria-label="Live website projects">${websites.map(sitePreview).join('')}</section>${contactLine}</main>`}
+function web(){return `<main class="subpage web-page"><section class="page-heading"><h1>Web &amp; software design</h1></section><section class="site-previews" aria-label="Websites and software">${websites.map(sitePreview).join('')}</section>${contactLine}</main>`}
 function about(){return `<main class="subpage"><section class="page-heading"><h1>About me</h1></section><section class="about-layout"><div class="about-photo">${photo('/img/aidan-mccormick.jpg','Aidan McCormick')}</div><div><p>I'm an AI entrepreneur and media creator based in Santa Barbara, California. My work spans artificial intelligence and software development, media production, photography and videography, creative technology, and web design and development. I started in photography and kept finding new ways to make things. Video, web development, and digital tools became part of the same process. I focus on understanding what a project needs and choosing the right way to make it. I work across Santa Barbara and Orange County.</p></div></section>${contactLine}</main>`}
 function services(){return `<main class="subpage"><section class="page-heading"><h1>Ways I can help</h1></section><div class="simple-list service-list">${['Photography','Film & video','Web design','Digital systems','Content'].map(service=>`<div class="list-row"><div><strong>${service}</strong></div></div>`).join('')}</div><section class="ai-services" aria-labelledby="ai-services-title"><h2 id="ai-services-title">AI tools &amp; workflows</h2><p>Practical AI support for content, research, and everyday tasks.</p></section>${contactLine}</main>`}
 function contact(){return `<main class="subpage"><section class="page-heading"><h1>Let's make something good.</h1><p>Choose what you're working on. I'll shape the details into a ready-to-send email for you.</p></section><section class="contact-layout"><div class="contact-info contact-intro"><span class="micro">A GOOD PLACE TO START</span><p>Share the rough idea, the timing, or the question on your mind. You can edit every line before sending.</p><a class="email-direct" href="mailto:am@aidanmccormick.com">Or email me directly</a>${contour}</div><form id="contact-form" class="contact-form"><div class="form-progress" aria-hidden="true"><span></span></div><p class="form-kicker">PROJECT NOTE</p><label>Your name<input name="name" required autocomplete="name" placeholder="What should I call you?"></label><label>Your email<input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label><fieldset class="project-options"><legend>What are you dreaming up?</legend><div>${[['Photography','A camera'],['Film','A film frame'],['Website','A browser'],['Digital systems','A workflow'],['Something else','A spark']].map(([value,label],i)=>`<label class="project-option"><input type="radio" name="service" value="${value}" ${i===0?'checked':''}><span>${label}</span></label>`).join('')}</div></fieldset><div class="form-pair"><label>When are you thinking?<select name="timing"><option>Just exploring</option><option>As soon as possible</option><option>In the next few weeks</option><option>In the next few months</option><option>I have a date in mind</option></select></label><label>Budget range<select name="budget"><option>Still figuring it out</option><option>Under $500</option><option>$500-$1,500</option><option>$1,500-$5,000</option><option>$5,000+</option></select></label></div><label>A few details<textarea name="message" rows="4" placeholder="A place, a feeling, a goal, or just where you'd like to begin…"></textarea></label><div class="draft-preview"><span class="micro">YOUR EMAIL PREVIEW</span><p><strong id="draft-subject">Project inquiry: Photography</strong></p><p id="draft-body">Hi Aidan,
@@ -119,7 +134,7 @@ function notFound(){return `<main class="subpage"><section class="page-heading">
 const content = {home,work,web,about,services,contact,terms,notFound};
 document.getElementById('app').innerHTML=`<div class="site-shell">${header}${content[page]()}${footer}</div>`;
 if (location.hash) requestAnimationFrame(() => {const hash = decodeURIComponent(location.hash.slice(1)); const target = ({video:'film',films:'film','photo-gallery':'photography'})[hash] || hash; document.getElementById(target)?.scrollIntoView();});
-document.title = ({home:'Aidan McCormick | AI, Media & Creative Technology',work:'Photography & Video Portfolio | Aidan McCormick',web:'Website Design Projects | Aidan McCormick',about:'About Aidan McCormick | Creative Work',services:'Creative Services | Aidan McCormick',contact:'Contact Aidan McCormick | Creative Projects',terms:'Terms & Conditions | Aidan McCormick',notFound:'Page not found | Aidan McCormick'})[page];
+document.title = ({home:'Aidan McCormick | AI, Media & Creative Technology',work:'Photography & Video Portfolio | Aidan McCormick',web:'Web & Software Design | Aidan McCormick',about:'About Aidan McCormick | Creative Work',services:'Creative Services | Aidan McCormick',contact:'Contact Aidan McCormick | Creative Projects',terms:'Terms & Conditions | Aidan McCormick',notFound:'Page not found | Aidan McCormick'})[page];
 const menu = document.querySelector('.menu-button'); const mobile = document.querySelector('.mobile-nav');
 menu.addEventListener('click',()=>{const expanded=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!expanded));menu.textContent=expanded?'Menu':'Close';mobile.hidden=expanded;});
 
