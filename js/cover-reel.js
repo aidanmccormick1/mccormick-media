@@ -1,7 +1,7 @@
-const INTRO_MS = 4200;
-const EXIT_MS = 1800;
-const TRAVEL_MS = 20000;
-const TOUR_DURATION = INTRO_MS + TRAVEL_MS + EXIT_MS;
+const INTRO_MS = 2100;
+const TRAVEL_MS = 9200;
+const PULLBACK_MS = 1700;
+const TOUR_DURATION = INTRO_MS + TRAVEL_MS + PULLBACK_MS;
 const TOUR_WIDTH = 4800;
 const TOUR_HEIGHT = 880;
 const stops = [
@@ -23,7 +23,7 @@ const glyphs = {
   K: ['0 0 2.7 0 2.7 3.9 5 0 8 0 5.1 4.7 8.2 10 5.1 10 3.3 6.7 2.7 7.6 2.7 10 0 10']
 };
 
-function titleMesh() {
+function titleOutlines() {
   const letters = [];
   let portal, width;
   for (const [word, y] of [['AIDAN', 0], ['MCCORMICK', 11]]) {
@@ -41,51 +41,44 @@ function titleMesh() {
   }
   return { letters, width, portal };
 }
-const title = titleMesh();
+const title = titleOutlines();
 
-function drawTitle(ctx, w, h, flight, drift) {
+function drawTitle(ctx, w, h, flight, progress) {
   ctx.clearRect(0, 0, w, h);
-  const size = Math.min(w * .84 / title.width, h * .60 / 21);
+  const size = Math.min(w * .84 / title.width, h * .6 / 21);
   const [px, py] = title.portal;
   const align = 1 - (1 - flight) ** 5;
-  const stretch = Math.min(2.15, Math.max(1, h / w * 1.5));
-  const cx = title.width * .465 + (px - title.width * .465) * align;
+  const stretch = Math.min(1.8, Math.max(1, h / w * 1.3));
+  const cx = title.width / 2 + (px - title.width / 2) * align;
   const cy = 10.5 + (py - 10.5) * align;
-  const distance = 100 * Math.pow(.003, flight);
-  const yaw = (.17 - .14 * drift) * (1 - align);
-  const pitch = (.16 + .06 * drift) * (1 - align);
-  function project([x, y], z) {
-    const dx = x - cx, dy = (y - cy) * stretch;
-    z *= 1 - flight ** 5;
-    const scale = size * 100 / (distance + dx * Math.sin(yaw) + dy * Math.sin(pitch) + z);
-    return [w/2 + (dx * Math.cos(yaw) + z * Math.sin(yaw)) * scale,
-      h/2 + (dy * Math.cos(pitch) + z * Math.sin(pitch)) * scale];
-  }
-  function fill(paths, color) {
-    ctx.beginPath();
-    for (const points of paths) {
+  const zoom = size * (.96 + .04 * progress) * Math.pow(48, flight);
+  ctx.save();
+  ctx.translate(w / 2, h / 2);
+  ctx.scale(zoom, zoom * stretch);
+  ctx.translate(-cx, -cy);
+  ctx.fillStyle = '#101011';
+  ctx.beginPath();
+  for (const rings of title.letters) {
+    for (const points of rings) {
       ctx.moveTo(...points[0]);
       for (let i = 1; i < points.length; i++) ctx.lineTo(...points[i]);
       ctx.closePath();
     }
-    ctx.fillStyle = color;
-    ctx.fill('evenodd');
   }
-  const faces = [];
-  for (const rings of title.letters) {
-    const front = rings.map(ring => ring.map(p => project(p, 0)));
-    const back = rings.map(ring => ring.map(p => project(p, 2.8)));
-    for (let r = 0; r < rings.length; r++) {
-      rings[r].forEach(([x, y], i) => {
-        const j = (i + 1) % rings[r].length;
-        const [u, v] = rings[r][j];
-        const color = Math.abs(u - x) > Math.abs(v - y) ? '#ffcf00' : u === x ? '#bd8700' : '#edae00';
-        fill([[front[r][i], front[r][j], back[r][j], back[r][i]]], color);
-      });
-    }
-    faces.push(front);
-  }
-  for (const face of faces) fill(face, '#101011');
+  ctx.fill('evenodd');
+  ctx.restore();
+}
+
+function overviewPose(w, h) {
+  const portrait = w < h;
+  const yaw = portrait ? -74 : -28;
+  const tilt = portrait ? 42 : 54;
+  const angle = -yaw * Math.PI / 180;
+  const span = 4800 * Math.cos(angle) + 800 * Math.sin(angle);
+  const depth = 4800 * Math.sin(angle) + 800 * Math.cos(angle);
+  const rise = depth * Math.cos(tilt * Math.PI / 180) + 240;
+  const scale = Math.min((portrait ? .78 : .89) * w / span, (portrait ? .73 : .83) * h / rise);
+  return { x: portrait ? 2100 : 2210, y: portrait ? 320 : 405, yaw, tilt, scale };
 }
 
 function solid(x, y, w, d, h, material = 'slate', base = 0, motion = '', content = '', front = '') {
@@ -103,11 +96,14 @@ function viewfinder() {
 const tourPath = 'M-180 680 H120 Q200 680 200 600 V580 Q200 520 260 520 H1050 Q1120 520 1120 590 V660 Q1120 750 1205 750 H2170 Q2240 750 2240 675 V600 Q2240 530 2310 530 H3350 Q3420 530 3420 600 V620 Q3420 680 3490 680 H3560 Q3630 680 3630 610 V585 Q3630 520 3695 520 H4530 Q4600 520 4600 590 V640 Q4600 700 4660 700 H4860';
 
 function route() {
-  return `<svg class="tour-route" viewBox="0 0 ${TOUR_WIDTH} ${TOUR_HEIGHT}" overflow="visible" aria-hidden="true"><path class="route-channel tour-route-geometry" d="${tourPath}"/><path class="route-trace" d="${tourPath}"/><path class="route-signal-halo" pathLength="1000" d="${tourPath}"/><path class="route-signal" pathLength="1000" d="${tourPath}"/></svg><div class="tour-marker"><i></i></div>`;
+  const junctions = [[510,520],[1120,620],[1800,750],[2240,630],[2770,530],[3520,680],[4201,520]];
+  const contacts = junctions.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="17"/>`).join('');
+  return `<svg class="tour-route" viewBox="0 0 ${TOUR_WIDTH} ${TOUR_HEIGHT}" overflow="visible" aria-hidden="true"><path class="route-channel tour-route-geometry" d="${tourPath}"/><path class="route-trace" d="${tourPath}"/><g class="route-contacts">${contacts}</g><path class="route-signal-halo" pathLength="1000" d="${tourPath}"/><path class="route-signal" pathLength="1000" d="${tourPath}"/></svg><div class="tour-marker"><i></i></div>`;
 }
 
 function captureWorld() {
   const parts = [
+    solid(94, 104, 160, 374, 6, 'negatives', 0, '', '<div class="contact-prints"><i></i><i></i><i></i></div>'),
     solid(292, 125, 438, 362, 16, 'foundation'), solid(403, 203, 208, 170, 21, 'silver', 16),
     solid(462, 236, 92, 84, 46, 'camera-body', 37),
     solid(370, 170, 278, 170, 145, 'camera-body', 83, '', '<div class="camera-top-label">CAMERA</div>'),
@@ -116,6 +112,7 @@ function captureWorld() {
     solid(478, 210, 71, 24, 8, 'silver', 261),
     solid(584, 194, 42, 44, 8, 'silver', 228, '', '<div class="camera-dial"></div>'),
     solid(390, 185, 42, 42, 8, 'silver', 228, '', '<div class="camera-dial"></div>'),
+    solid(548, 304, 72, 13, 3, 'accent', 228),
     solid(752, 185, 306, 235, 15, 'foundation'), solid(813, 215, 177, 130, 34, 'slate', 15),
     solid(749, 184, 310, 213, 15, 'display-device', 49, '', viewfinder()),
   ];
@@ -189,6 +186,7 @@ function digitalWorld() {
     solid(90, 125, 620, 335, 17, 'foundation'), solid(190, 169, 410, 245, 24, 'slate', 17),
     solid(75, 119, 652, 322, 18, 'display-device', 41, '', codeScreen()),
     solid(760, 155, 340, 251, 11, 'foundation'), solid(747, 142, 362, 240, 24, 'display-device', 11, '', webScreen()),
+    solid(569, 451, 83, 57, 8, 'silver', 0, '', '<div class="trackpad"></div>'),
     solid(927, 391, 136, 118, 12, 'foundation'),
     solid(939, 376, 114, 140, 20, 'display-device', 12, '', webScreen(true)),
     '<svg class="device-link" viewBox="0 0 1200 880" aria-hidden="true"><path d="M727 280 H747 M921 382 V440 H939"/><path class="device-link-pulse" pathLength="100" d="M727 280 H747 M921 382 V440 H939"/></svg>'
@@ -216,6 +214,8 @@ function robot(x, y, index, name) {
 function aiWorld() {
   const parts = [
     solid(175, 92, 820, 405, 14, 'foundation'),
+    solid(207, 133, 192, 96, 12, 'display-device', 14, '', '<div class="agent-wave"></div>'),
+    solid(801, 133, 192, 96, 12, 'display-device', 14, '', '<div class="agent-wave"></div>'),
     solid(469, 105, 262, 166, 24, 'slate', 14), solid(489, 120, 222, 135, 26, 'silver', 38),
     solid(514, 134, 172, 105, 12, 'display-device', 64, '', '<div class="tour-chip"><span>AI</span><i></i></div>'),
     robot(231, 327, 0, 'RESEARCH'), robot(521, 327, 1, 'BUILD'), robot(811, 327, 2, 'AUTOMATE'),
@@ -223,7 +223,7 @@ function aiWorld() {
   for (let i = 0; i < 7; i++) {
     parts.push(solid(487 + i * 32, 98, 12, 21, 5, 'accent', 38), solid(487 + i * 32, 256, 12, 21, 5, 'accent', 38));
   }
-  const traces = ['M600 270 V295 H311 V327', 'M600 270 V327', 'M600 295 H891 V327', 'M311 455 V520', 'M601 455 V520', 'M891 455 V520'];
+  const traces = ['M399 180 H469', 'M731 180 H801', 'M600 270 V295 H311 V327', 'M600 270 V327', 'M600 295 H891 V327', 'M311 455 V520', 'M601 455 V520', 'M891 455 V520'];
   parts.push(`<svg class="tour-ai-traces" viewBox="0 0 1200 880">${traces.map(d => `<path d="${d}"/><path class="tour-ai-pulse" pathLength="100" d="${d}"/>`).join('')}</svg>`);
   return parts.join('');
 }
@@ -272,6 +272,7 @@ export function initCoverReel() {
   let elapsed = 0, lastTime = null, frame = null;
   let visible = false, paused = reduced.matches;
   let baseScale = 1, width = 0, height = 0;
+  let overview;
   let previousCut = -1, previousLine = -1, previousBot = -2;
 
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -280,38 +281,47 @@ export function initCoverReel() {
 
   function renderTour() {
     const t = clamp((elapsed - INTRO_MS) / TRAVEL_MS, 0, 1);
-    const intro = elapsed < INTRO_MS;
-    const exit = elapsed >= TOUR_DURATION - EXIT_MS;
-    const flight = intro ? smooth((elapsed - 2550) / 1650) : smooth((TOUR_DURATION - elapsed) / EXIT_MS);
-    canvas.hidden = !(intro || exit);
-    if (!canvas.hidden) drawTitle(context, width, height, flight, intro ? elapsed / INTRO_MS : 0);
-    const visibility = smooth((flight - .52) / .32);
+    const pullback = smooth((elapsed - INTRO_MS - TRAVEL_MS) / PULLBACK_MS);
+    const flight = smooth((elapsed - 1150) / (INTRO_MS - 1150));
+    canvas.hidden = elapsed >= INTRO_MS;
+    if (!canvas.hidden) drawTitle(context, width, height, flight, elapsed / INTRO_MS);
+    const visibility = smooth((flight - .5) / .32);
     stage.style.opacity = visibility;
-    if (!visibility) return;
+    if (!visibility) {
+      reel.style.setProperty('--overview', 0);
+      return;
+    }
     const position = t * stops.length;
     const index = Math.min(Math.floor(position), stops.length - 1);
     const phase = position - index;
     const start = stops[index], end = stops[index + 1] || start;
-    const travel = start === end ? 0 : smooth((phase - .63) / .37);
-    const blend = key => start[key] + (end[key] - start[key]) * travel;
+    const travel = start === end ? 0 : smooth((phase - .69) / .31);
     const orbit = Math.sin(position * Math.PI * 2);
-    const x = blend('x') + orbit * 23, y = blend('y') - orbit * 9;
-    const tilt = blend('tilt') + orbit * 5;
-    const yaw = blend('yaw') + orbit * 10;
+    const blend = (key, offset) => {
+      const near = start[key] + (end[key] - start[key]) * travel + offset;
+      return near + (overview[key] - near) * pullback;
+    };
+    const x = blend('x', orbit * 18), y = blend('y', -orbit * 8);
+    const tilt = blend('tilt', orbit * 4);
+    const yaw = blend('yaw', orbit * 7);
     const rush = Math.sin(Math.PI * travel);
-    const scale = baseScale * blend('zoom') * (1 + .38 * rush + .16 * (1 - flight));
-    const distance = 310 + (length - 760) * t;
+    const zoom = start.zoom + (end.zoom - start.zoom) * travel;
+    const closeScale = baseScale * zoom * (1 + .23 * rush + .26 * (1 - flight));
+    const scale = closeScale * Math.pow(overview.scale / closeScale, pullback);
+    const distance = 310 + (length - 760) * t + 265 * pullback;
     const point = pointAt(distance);
     const transform = `perspective(${Math.round(1850 * baseScale)}px) scale3d(${scale},${scale},${scale}) rotateX(${tilt.toFixed(2)}deg) rotateZ(${yaw.toFixed(2)}deg) translate3d(${-x.toFixed(2)}px,${-y.toFixed(2)}px,0)`;
     worlds.forEach(world => { world.style.transform = transform; });
     zones.forEach((zone, i) => {
-      const amount = i === index ? 1 - travel : i === index + 1 ? travel : 0;
-      zone.classList.toggle('is-distant', amount === 0);
-      if (amount > 0) {
-        const lift = smooth(amount / .36);
+      const near = i === index ? 1 - travel : i === index + 1 ? travel : 0;
+      const reveal = smooth((pullback - (stops.length - 1 - i) * .09) / .21);
+      const lift = Math.max(smooth(near / .32), reveal);
+      zone.classList.toggle('is-distant', lift === 0);
+      if (lift > 0) {
         zone.style.transform = `translate3d(${i * 1200}px,0,${(lift - 1) * 140}px) scale3d(${lift},${lift},${lift})`;
       }
     });
+    reel.style.setProperty('--overview', smooth((pullback - .65) / .35));
     marker.style.transform = `translate3d(${point.x.toFixed(2)}px,${point.y.toFixed(2)}px,4px) translate(-50%,-50%)`;
     signals.forEach(signal => { signal.style.strokeDashoffset = String(55 - distance / length * 1000); });
 
@@ -352,6 +362,8 @@ export function initCoverReel() {
 
   function sizeWorld() {
     const { clientWidth: w, clientHeight: h } = stage;
+    if (!w || !h) return;
+    overview = overviewPose(w, h);
     width = w;
     height = h;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -396,7 +408,10 @@ export function initCoverReel() {
     }
   }
   toggle.addEventListener('click', () => {
-    if (elapsed === TOUR_DURATION) elapsed = 0;
+    if (elapsed === TOUR_DURATION) {
+      elapsed = 0;
+      renderTour();
+    }
     paused = !paused;
     sync();
   });

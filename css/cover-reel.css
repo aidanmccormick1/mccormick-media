@@ -402,14 +402,23 @@ body.page-home { --rim: clamp(8px, 1.2vw, 20px); background: #d4d4cf; }
 .cover-reel { inset: 76px 0 28px; color: #111; }
 .cover-title {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  top: 6%;
+  left: 5%;
+  z-index: 2;
+  margin: 0;
+  max-width: 6em;
+  color: #111;
+  font: 900 clamp(30px, min(5.5vw, 9svh), 112px)/.91 Arial, sans-serif;
+  letter-spacing: -.07em;
+  opacity: var(--overview, 0);
+  transform: translateY(calc((1 - var(--overview, 0)) * 10px));
+  pointer-events: none;
 }
 .name-flight { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 .cover-stage { opacity: 0; }
 .static-title .cover-title {
+  opacity: 1;
+  max-width: none;
   position: static;
   width: auto;
   height: 100%;
@@ -421,6 +430,31 @@ body.page-home { --rim: clamp(8px, 1.2vw, 20px); background: #d4d4cf; }
   clip-path: none;
 }
 .static-title :is(.name-flight, .cover-play-toggle, .cover-stage) { display: none; }
+.route-contacts { fill: #ffd100; stroke: #121212; stroke-width: 7; }
+.tour-shot .route-trace { stroke-width: 8; opacity: 1; }
+.contact-prints {
+  display: grid;
+  height: 100%;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 10px 18px;
+  background: repeating-linear-gradient(#f5f5ee 0 9px, transparent 9px 17px) 4px 4px / 8px 100% no-repeat,
+              repeating-linear-gradient(#f5f5ee 0 9px, transparent 9px 17px) right 4px top 4px / 8px 100% no-repeat, #111;
+}
+.contact-prints i { background: center / cover; filter: grayscale(100%); }
+.contact-prints i:first-child { background-image: url('/assets/beach.jpg'); }
+.contact-prints i:nth-child(2) { background-image: url('/assets/basketball.jpg'); }
+.contact-prints i:last-child { background-image: url('/assets/volleyball.jpg'); }
+.capture-preview .rendered-scene { background: url('/assets/beach.jpg') center 58% / cover; filter: grayscale(100%); }
+.capture-preview .rendered-scene > * { display: none; }
+.tour-shot .capture-focus i { border-color: #ffd100; }
+.tour-shot.is-active .capture-focus { animation-delay: 1.6s; }
+.trackpad { position: absolute; inset: 5px; border: 1px solid #666; border-radius: 4px; }
+.agent-wave {
+  height: 100%;
+  background: repeating-linear-gradient(90deg, #ffd100 0 5px, transparent 5px 9px);
+  clip-path: polygon(0 40%, 12% 25%, 26% 39%, 39% 5%, 48% 29%, 59% 14%, 69% 42%, 85% 20%, 100% 45%, 100% 55%, 85% 80%, 69% 58%, 59% 86%, 48% 71%, 39% 95%, 26% 61%, 12% 75%, 0 60%);
+}
 .tour-shot .camera-dial { border-color: #ffd100; }
 .tour-shot .lens-glass { border-color: #141414; }
 .tour-shot .bot-face i { background: white; }
@@ -477,9 +511,13 @@ body.page-home { --rim: clamp(8px, 1.2vw, 20px); background: #d4d4cf; }
   text-underline-offset: .09em;
 }
 .portfolio-section h2 a:hover { text-decoration-color: currentColor; }
+#image-studies { grid-template-columns: minmax(0, 1fr); }
 .photo-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  max-width: 145svh;
+  justify-self: center;
   grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: clamp(8px, 1vw, 16px);
   min-height: 0;
@@ -492,7 +530,11 @@ body.page-home { --rim: clamp(8px, 1.2vw, 20px); background: #d4d4cf; }
   object-fit: cover;
   border-radius: clamp(8px, 1vw, 16px);
 }
-.photo-grid img:nth-child(2) { grid-area: 2 / 1; }
+#image-studies h2 { width: min(100%, 145svh); justify-self: center; }
+.photo-grid img:nth-child(3) { object-position: 50% 43%; }
+.photo-grid img:nth-child(4) { object-position: 50% 41%; }
+.photo-grid img:nth-child(5) { object-position: 50% 33%; }
+.photo-grid img:nth-child(6) { object-position: 50% 32%; }
 #moving-image { background: #101011; color: white; }
 #moving-image .film-project {
   display: grid;
@@ -523,11 +565,16 @@ body.page-home { --rim: clamp(8px, 1.2vw, 20px); background: #d4d4cf; }
 .page-home .mobile-nav a:hover { background: #ffd100; color: #111; }
 .page-home :focus-visible { outline: 3px solid #1955b0; outline-offset: 3px; }
 #moving-image :focus-visible { outline-color: #ffd100; }
+@media (orientation: portrait) {
+  .photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, min(34vw, 33%)) repeat(2, minmax(0, 1fr));
+  }
+  .cover-title { top: 3%; }
+}
 @media (max-width: 790px) {
   .page-home .header { height: 72px; }
   .cover-reel { inset: 70px 0 40px; }
-  .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); }
-  .photo-grid img:nth-child(-n+2) { grid-area: auto / 1 / auto / -1; }
   #moving-image { grid-template-rows: auto auto; align-content: center; height: auto; min-height: 60svh; }
   #moving-image .film-project { container-type: normal; display: block; }
   #moving-image .video-embed { width: 100%; }
