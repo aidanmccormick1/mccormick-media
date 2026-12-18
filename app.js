@@ -73,7 +73,7 @@ function sitePreview([name, type, url]) {
 }
 function home(){
  const projects = [
-  ['TeacherDesk', 'Calico EDU', websites[0][2], 'teacherdesk'],
+  [...websites[2], 'american-beach'],
   [...featuredWebsite, 'alessandro']
  ];
  return `<main class="experience">
