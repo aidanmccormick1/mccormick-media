@@ -1,0 +1,75 @@
+.web-page .teacheros-illustration {
+  border: 1px solid #777;
+  background: #202020;
+  padding: clamp(12px, 3vw, 36px);
+}
+.web-page .teacheros-caption {
+  color: #ddd;
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+.web-page .teacheros-panel {
+  display: grid;
+  grid-template-columns: minmax(115px, 1fr) minmax(0, 4fr);
+  background: #f5f4ef;
+  color: #202020;
+  min-height: 270px;
+}
+.web-page .teacheros-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 20px 14px;
+  background: #e6e5df;
+}
+.web-page .teacheros-sidebar span {
+  border-left: 3px solid #967600;
+  padding-left: 9px;
+  font-size: 14px;
+}
+.web-page .teacheros-plan {
+  padding: clamp(16px, 3vw, 36px);
+}
+.web-page .teacheros-plan h3 {
+  font-size: 26px;
+  margin: 0;
+}
+.web-page .teacheros-plan p {
+  margin: 6px 0 18px;
+  color: #555;
+}
+.web-page .teacheros-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.web-page .teacheros-tabs button {
+  color: #202020;
+  background: transparent;
+  border: 1px solid #777;
+  border-radius: 5px;
+  min-height: 44px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.web-page .teacheros-tabs button[aria-pressed="true"] {
+  background: #ffd100;
+  border-color: #806600;
+}
+.web-page .teacheros-tabs button:focus-visible {
+  outline: 2px solid #202020;
+  outline-offset: 2px;
+}
+.web-page .teacheros-week {
+  display: grid;
+  gap: 6px;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 14px;
+  margin-top: 16px;
+}
+@media (max-width: 600px) {
+  .web-page .teacheros-panel { grid-template-columns: 1fr; }
+  .web-page .teacheros-sidebar { flex-direction: row; align-items: center; gap: 16px; padding: 12px; }
+}

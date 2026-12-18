@@ -1,5 +1,5 @@
 import { archivePhotos as originalArchivePhotos } from '/data/photo-archive.js';
-import { coverReel, initCoverReel } from '/js/cover-reel.js?v=13';
+import { coverReel, initCoverReel } from '/js/cover-reel.js?v=14';
 
 const preloader = document.querySelector('.site-preloader');
 if (preloader) {
@@ -72,7 +72,10 @@ function sitePreview([name, type, url]) {
  </article>`;
 }
 function home(){
- const [name, , url] = featuredWebsite;
+ const projects = [
+  ['TeacherDesk', 'Calico EDU', websites[0][2], 'teacherdesk'],
+  [...featuredWebsite, 'alessandro']
+ ];
  return `<main class="experience">
   <section class="scene immersive-cover" id="overview">${coverReel()}</section>
   <section class="portfolio-section" id="image-studies">
@@ -83,13 +86,25 @@ function home(){
   </section>
   <section class="portfolio-section" id="moving-image">
     <h2><a href="/pages/work/#film">Film</a></h2>
-    ${filmPlayer(films[0])}
+    <div class="film-selection">
+      ${[films[3], films[4], films[5]].map(([title, url]) => {
+        const id = new URL(url).searchParams.get('v');
+        return `<a class="film-card" href="${url}">
+          <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" width="480" height="360" alt="" loading="lazy">
+          <strong>${escapeHTML(title)}</strong>
+          <span>View film</span>
+        </a>`;
+      }).join('')}
+    </div>
+    <a class="film-archive" href="/pages/work/#film">View all films</a>
   </section>
   <section class="portfolio-section" id="digital">
     <h2><a href="/pages/web-design/">Web &amp; Applications</a></h2>
     <div class="web-sample">
-      <iframe src="${url}" title="${name} website preview" loading="lazy" inert tabindex="-1" aria-hidden="true"></iframe>
-      <a href="${url}" target="_blank" rel="noopener noreferrer">Visit ${name}</a>
+      ${projects.map(([name, credit, url, image]) => outbound(url, `
+        <span class="web-monitor"><img src="/assets/${image}.jpg" alt="" width="1366" height="768" loading="lazy" decoding="async"></span>
+        <span class="web-caption"><strong>${name}</strong><small>${credit}</small><span>Visit site <span aria-hidden="true">↗</span></span></span>
+      `)).join('')}
     </div>
   </section>
   <section class="portfolio-section" id="next-project"><h2><a href="/pages/contact/">Get in touch</a></h2></section>
