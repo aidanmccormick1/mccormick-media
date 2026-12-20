@@ -103,7 +103,7 @@ function home(){
     <div class="web-sample">
       ${projects.map(([name, credit, url, image]) => outbound(url, `
         <span class="web-monitor"><img src="/assets/${image}.jpg" alt="" width="1366" height="768" loading="lazy" decoding="async"></span>
-        <span class="web-caption"><strong>${name}</strong><small>${credit}</small><span>Visit site <span aria-hidden="true">↗</span></span></span>
+        <span class="web-caption"><strong>${name}</strong><small>${credit}</small></span>
       `)).join('')}
     </div>
   </section>
